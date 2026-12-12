@@ -3,7 +3,7 @@ name: ux-interaction-design
 description: Design player journeys, screen navigation, interaction state machines, async feedback, confirmation flows, keyboard/gamepad focus, and robust failure recovery for Roblox interfaces.
 ---
 
-# UX & Interaction Design — V3.0
+# UX & Interaction Design — V3.1
 
 ## Mission
 
@@ -178,7 +178,5 @@ Ask an unfamiliar player to complete the primary task without coaching. Record c
 Every screen has a purpose and exit route; controls have explicit states; pending blocks duplicate actions; server confirms consequential results; errors explain recovery; focus is visible; supported inputs work; and no modal traps the player.
 
 ## V3.1 reference integration — journey mapping, state modelling and usability test
-
-- references/player-journey-casebook.md
 
 Use the casebook to specify normal, rejected, delayed, unknown-result and exit paths for consequential interactions.
