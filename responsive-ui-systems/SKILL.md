@@ -113,7 +113,7 @@ Touch requires large, separated targets. Mouse can use hover but must not hide e
 
 Test wide, standard, narrow, tablet landscape, phone landscape, and phone portrait if supported. Check clipping, overlap, text wrapping, primary action visibility, touch targets, safe areas, scrolling, focus order, and visual hierarchy.
 
-Use references/responsive-breakpoint-recipes.md, references/responsive-safe-area-reference.md, references/viewport-text-scaling-recipes.md, and references/device-test-matrix.md.
+Use references/responsive-breakpoint-recipes.md, references/responsive-safe-area-reference.md, references/viewport-text-scaling-recipes.md, and references/device-test-matrix.md, and references/adaptive-layout-recipes.md.
 
 ## Acceptance
 
