@@ -1,8 +1,8 @@
-# Roblox UI/UX Production Suite V3.0
+# Roblox UI/UX Production Suite V3.1
 
-**RBUIX V3.0 · Production workflow edition · Companion pack to Roblox Blender Production Suite V3.1**
+**RBUIX V3.1 · Production workflow edition · Companion pack to Roblox Blender Production Suite V3.1**
 
-This repository contains **exactly five Agent Skills** plus a companion Markdown reference library. It is designed for Markdown-only importers such as RoPilot. Each skill has one SKILL.md with embedded Luau examples and four skill-local Markdown references. Shared master references are also available under the root references folder.
+This repository contains **exactly five Agent Skills** plus a companion Markdown reference library. It is designed for Markdown-only importers such as RoPilot. Each skill has one SKILL.md with embedded Luau examples and five skill-local Markdown references. Shared master references are also available under the root references folder.
 
 ## The five skills
 
@@ -12,7 +12,7 @@ This repository contains **exactly five Agent Skills** plus a companion Markdown
 4. **responsive-ui-systems** — display classes, viewport/text adaptation, safe areas, reflow, and device/input testing.
 5. **ui-polish-quality-assurance** — component states, TweenService ownership, cleanup, accessibility, performance, regression, and release gates.
 
-## What's new in V3.0
+## What's new in V3.1
 
 - Expanded all five skill files into phase-based production workflows.
 - Added clear role boundaries between visual design, engineering, UX, responsive design, and QA.
@@ -21,8 +21,8 @@ This repository contains **exactly five Agent Skills** plus a companion Markdown
 - Added safer responsive handling for Roblox ScreenInsets, display classes, and player text-size preferences.
 - Added better list/card architecture and stable item-ID patterns.
 - Added a deeper testing and release gate that separates visual inspection from runtime verification.
-- Added ten new practical reference guides.
-- Each skill now has four Markdown references in its own references folder, matching the Blender pack's nested-reference structure.
+- Added one high-value practical reference to each skill, bringing the skill-local total to 25.
+- Each skill now has five Markdown references in its own references folder, matching the Blender pack's nested-reference structure.
 - Preserved exactly five skill names/folders and Markdown-only compatibility.
 
 ## Import
@@ -30,6 +30,14 @@ This repository contains **exactly five Agent Skills** plus a companion Markdown
 Import the five skill folders from this repository. Expected count: **five skills**. The root README and shared references folder are documentation, not extra skills.
 
 If the importer accepts a repository URL, use this repository. If it imports individual folders, select the five skill folders listed above. Each skill-local references folder contains four Markdown guides. If RoPilot only detects the main SKILL.md but also displays a reference count, verify that the four references are listed for each skill.
+
+## V3.1 additions
+
+- Visual Design: visual casebook with annotated composition specimens, reference-evidence rules, and a buildable handoff card.
+- GUI Engineering: component implementation playbook covering ownership, layout, data boundaries, and cleanup.
+- UX & Interaction: player-journey casebook covering equip, purchase, confirmation, delayed results, and recovery.
+- Responsive Systems: adaptive layout recipes for inventory, shop, navigation, HUD, and settings.
+- Polish & QA: release-evidence test catalogue with ten repeatable regression scenarios.
 
 ## How to use the pack
 
@@ -46,7 +54,7 @@ For narrow tasks, invoke only the relevant skill. Preserve existing working proj
 
 ## Reference library
 
-Start at references/README.md. It contains the shared master index. Each skill also contains its own references folder with four task-specific documents.
+Start at references/README.md. It contains the shared master index. Each skill also contains its own references folder with five task-specific documents.
 
 ## Implementation and verification notes
 
