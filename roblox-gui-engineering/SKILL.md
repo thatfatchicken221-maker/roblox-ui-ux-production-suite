@@ -220,6 +220,7 @@ Inspect Explorer and instance classes; read the first relevant Output error; con
 - references/reusable-component-patterns.md
 - references/screen-controller-lifecycle.md
 - references/data-driven-ui-components.md
+- references/component-implementation-playbook.md
 
 ## Acceptance
 
