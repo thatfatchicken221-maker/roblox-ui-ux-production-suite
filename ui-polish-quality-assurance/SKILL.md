@@ -3,7 +3,7 @@ name: ui-polish-quality-assurance
 description: Add restrained UI motion and micro-interactions, improve accessibility and clarity, test visual consistency and performance, and run a Roblox Studio UI quality checklist. Use before finalising or shipping a game interface.
 ---
 
-# UI Polish & Quality Assurance — V1.0
+# UI Polish & Quality Assurance — V1.1
 
 ## Mission
 
@@ -105,6 +105,10 @@ For each screen, capture a screenshot at the same viewport size before and after
 - Responsive behaviour at the same device presets.
 
 A visual review is not an in-Studio test unless the interface has actually been run in Studio.
+
+## Reference library workflow
+
+Use ../references/component-states-motion-reference.md as the shared state vocabulary and motion baseline. Use ../references/typography-iconography-reference.md when reviewing readability and icon meaning, and ../references/settings-accessibility-reference.md for accessible settings and preference controls. Treat the guides as review aids; confirm final behaviour in Roblox Studio.
 
 ## Studio QA checklist
 
