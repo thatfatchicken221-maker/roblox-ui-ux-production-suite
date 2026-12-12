@@ -3,7 +3,7 @@ name: ui-visual-design
 description: Lead Roblox UI art direction and screen design through reference evidence, player-task hierarchy, reusable design systems, game-specific visual language, production-ready screen specifications, and structured critique.
 ---
 
-# UI Visual Design — V3.0
+# UI Visual Design — V3.1
 
 ## Mission
 
@@ -208,7 +208,5 @@ Do not average away a critical failure. A screen with unreadable text or an uncl
 The design fits the actual game; its primary focus is obvious; real content is used; components and states are specified; reference evidence is distinguished from assumptions; small-screen behaviour is planned; and the handoff is buildable without guesswork.
 
 ## V3.1 reference integration — reference analysis, composition and final handoff
-
-- references/visual-design-casebook.md
 
 Use the casebook to turn screenshots into buildable screen compositions. Include its visual quality checklist in the critique gate.
