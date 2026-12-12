@@ -3,7 +3,7 @@ name: ui-visual-design
 description: Plan and design polished Roblox game interfaces with strong visual hierarchy, coherent art direction, typography, colour, spacing, component styling, and reference accuracy. Use when creating or redesigning menus, HUDs, shops, inventories, settings, popups, or other game UI.
 ---
 
-# UI Visual Design — V1.0
+# UI Visual Design — V1.1
 
 ## Mission
 
@@ -130,6 +130,15 @@ For each screen, provide:
 5. Required text and image assets.
 6. Responsive behaviour notes.
 7. Open questions and assumptions.
+
+## Reference library workflow
+
+Use these companion guides before inventing a layout:
+- ../references/screen-layout-patterns.md for main menu, HUD, inventory, shop, settings, modal, and toast compositions.
+- ../references/typography-iconography-reference.md for type roles, icon semantics, labels, and visual rhythm.
+- ../references/inventory-and-shop-patterns.md for item browsing and purchasing.
+
+Select a pattern, explain why it fits the player's task, and adapt it to the supplied reference and game's identity. Do not copy a blueprint as a fixed template. When the user supplies a screenshot, use the analysis worksheet in ../references/README.md and separate visible evidence from assumptions.
 
 ## Final review checklist
 
