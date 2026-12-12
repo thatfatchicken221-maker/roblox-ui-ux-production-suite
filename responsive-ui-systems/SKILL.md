@@ -1,29 +1,37 @@
 ---
 name: responsive-ui-systems
-description: Engineer adaptive Roblox layouts for desktop, laptop, tablet, mobile, varying aspect ratios, safe areas, and supported input methods using ScreenInsets, GuiService display information, native layouts, and intentional reflow.
+description: Engineer adaptive Roblox UI for desktop, laptop, tablet, mobile, varying aspect ratios, safe areas, player text-size preferences, and supported input methods using native layout objects and deliberate reflow.
 ---
 
-# Responsive UI Systems — V2.0
+# Responsive UI Systems — V3.0
 
 ## Mission
 
-Adapt the interface structure to available space and input method. Do not simply shrink desktop UI until it fits a phone. Reflow, collapse, or relocate secondary content while protecting the player's main task.
+Adapt the information structure to the available space and input method. Do not simply shrink desktop UI until it fits a phone. Reflow, collapse, or relocate secondary content while protecting the player's primary task.
 
-## Gather platform requirements
+## Phase 1 — Define device requirements
 
-Record supported devices and orientations, viewport extremes, whether portrait is supported, gameplay control zones, essential information, collapsible actions, keyboard/gamepad focus requirements, and Roblox core/device safe areas.
+Record supported devices/orientations, viewport extremes, portrait support, game control zones, essential information, collapsible actions, keyboard/gamepad needs, text-length/localisation risks, and Roblox core/device safe areas.
 
-## Sizing strategy
+## Phase 2 — Choose sizing tools deliberately
 
-Use scale for relative relationships and offset for deliberate fixed details. Choose AnchorPoint intentionally. Use UIListLayout/UIGridLayout for repeated content, UIPadding for margins, UIAspectRatioConstraint for fixed ratios, UISizeConstraint for min/max dimensions, UITextSizeConstraint for bounded text, AutomaticSize for tested content-driven sizing, and ScrollingFrame for long content.
+- Scale: parent-relative relationships.
+- Offset: deliberate fixed details such as padding/borders.
+- AnchorPoint: stable positioning origin.
+- UIListLayout/UIGridLayout: repeated content.
+- UIPadding: internal rhythm.
+- UIAspectRatioConstraint: preserve aspect ratio.
+- UISizeConstraint: min/max dimensions.
+- UITextSizeConstraint: bound text size.
+- AutomaticSize: content-driven sizing after testing.
+- ScrollingFrame: long content with intentional canvas sizing.
+- UIScale: controlled group scaling, not a substitute for reflow.
 
-Do not let layout objects and manual Position code compete over the same child.
+Do not let a layout object and manual positioning compete over the same child.
 
-## Display-class adaptation
+## Phase 3 — Adapt by display class and viewport
 
-GuiService exposes ViewportDisplaySize values such as Small, Medium, and Large. Use this as one layout signal, not a replacement for aspect-ratio and viewport testing.
-
-### Example
+GuiService.ViewportDisplaySize provides Small, Medium, and Large categories. Use it as one signal, not a universal breakpoint. Also consider viewport dimensions, aspect ratio, and available space.
 
 ~~~lua
 --!strict
@@ -55,13 +63,26 @@ GuiService:GetPropertyChangedSignal("ViewportDisplaySize"):Connect(updateLayout)
 updateLayout()
 ~~~
 
-This assumes ItemGrid contains UIGridLayout and DetailsPanel exists. Tune cell sizes and panel behaviour for the actual UI. Use viewport dimensions/aspect ratio too when the composition depends on them.
+This assumes the named instances exist. Tune the grid cell size and detail presentation for the actual project. Add viewport/aspect checks when the composition needs them.
 
-## Safe-area strategy
+## Phase 4 — Respect text-size preferences
 
-Choose ScreenGui.ScreenInsets deliberately. CoreUISafeInsets is a sensible default for interactive content that must avoid Roblox core UI and device cutouts. DeviceSafeInsets may reclaim screen space while respecting device cutouts. None can allow content behind core UI or cutouts, so reserve it for deliberate edge-to-edge presentation and carefully tested cases.
+Roblox exposes a preferred text size setting through GuiService. UITextSizeConstraint can cap a text object's size; TextScaled does not follow PreferredTextSize in the same way as AutomaticSize and TextWrapped. Avoid hard-coded tiny caption text and test long strings.
 
-### Example safe default
+Design for text growth:
+- Prefer TextWrapped for descriptions that may expand.
+- Use AutomaticSize carefully with a known layout parent.
+- Avoid fixed-height containers that clip larger text.
+- Keep essential information out of tiny captions.
+- Check button labels and player names at increased text size.
+
+Consult the current GuiService docs for exact property behaviour before implementing custom text adaptation.
+
+## Phase 5 — Choose safe-area behaviour per ScreenGui
+
+CoreUISafeInsets is the recommended mode for important interactive content that should avoid both Roblox core UI and device cutouts. DeviceSafeInsets respects device cutouts but not Roblox core UI. None can allow content under core UI/cutouts and should be reserved for deliberately edge-to-edge non-interactive content or carefully tested cases.
+
+Example for an interactive ScreenGui:
 
 ~~~lua
 --!strict
@@ -70,30 +91,30 @@ screenGui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 screenGui.ClipToDeviceSafeArea = true
 ~~~
 
-Do not use IgnoreGuiInset or ScreenInsets.None as a quick fix for misalignment. Check the current ScreenGui API before changing inset behaviour.
+Do not use IgnoreGuiInset or ScreenInsets.None as a quick fix for alignment problems. Review the current ScreenGui API.
 
-## Reflow recipes
+## Phase 6 — Reflow recipes
 
-Wide desktop: main content plus optional detail panel; avoid over-wide cards. Laptop/standard: reduce secondary columns first; preserve readable cards. Tablet: fewer grid columns; compact navigation; comfortable touch targets. Mobile landscape: protect game view and touch controls; move detail into a sheet. Mobile portrait: stack main regions when supported; scroll long content; keep actions reachable.
+Wide desktop: main content and optional detail side panel; avoid over-wide cards.
 
-## Input-aware adaptation
+Laptop/standard: reduce secondary columns; maintain readable card sizes.
 
-Touch needs large separated targets. Mouse can use hover but must not hide essential details. Keyboard needs a sensible focus order. Gamepad needs visible focus and predictable confirm/back behaviour. Never use hover as the only way to reveal important information.
+Tablet: fewer columns; compact navigation; comfortable touch targets.
+
+Mobile landscape: protect gameplay view and touch controls; move detail into a sheet.
+
+Mobile portrait: stack regions if supported; use scroll for long content; keep actions reachable.
+
+## Phase 7 — Input-aware adaptation
+
+Touch requires large, separated targets. Mouse can use hover but must not hide essential details. Keyboard requires focus order. Gamepad requires visible focus and predictable confirm/back. Never reveal the only explanation of a control on hover.
 
 ## Test matrix
 
-Test representative wide, standard, narrow, tablet landscape, phone landscape, and phone portrait if supported. Check clipping, overlap, text wrapping, primary action visibility, touch targets, safe areas, lists/grids, focus order, and whether hierarchy still makes sense.
+Test wide, standard, narrow, tablet landscape, phone landscape, and phone portrait if supported. Check clipping, overlap, text wrapping, primary action visibility, touch targets, safe areas, scrolling, focus order, and visual hierarchy.
 
-A single Studio viewport is not proof of responsive support.
+Use references/responsive-breakpoint-recipes.md, references/responsive-safe-area-reference.md, references/viewport-text-scaling-recipes.md, and references/device-test-matrix.md.
 
-## Skill-local reference files
+## Acceptance
 
-These files are bundled inside this skill's own references folder:
-- [Responsive safe-area reference](references/responsive-safe-area-reference.md)
-- [Responsive breakpoint recipes](references/responsive-breakpoint-recipes.md)
-
-Use them when deciding layout reflow, ScreenGui inset behaviour, and viewport test coverage.
-
-## Acceptance checklist
-
-Layout reflows rather than merely shrinks; important controls remain visible/reachable; text is readable; constraints are tested at extremes; safe areas are respected; supported input paths are tested.
+The layout reflows instead of shrinking; important controls remain reachable; text remains readable at player-preferred sizes; constraints are tested at extremes; safe areas are respected; and all supported input paths are tested.
