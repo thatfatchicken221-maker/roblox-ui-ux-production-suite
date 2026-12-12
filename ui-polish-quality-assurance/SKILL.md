@@ -106,6 +106,14 @@ Platform: desktop/tablet/mobile checked where supported; touch targets usable; k
 
 Performance: no unnecessary per-frame work; events/tweens clean up; realistic lists remain responsive; asset loading does not freeze the whole interface.
 
+## Skill-local reference files
+
+These files are bundled inside this skill's own references folder:
+- [Component states and motion](references/component-states-motion-reference.md)
+- [Studio QA playtest matrix](references/studio-qa-playtest-matrix.md)
+
+Use them during state review, motion tuning, lifecycle cleanup, and final acceptance testing.
+
 ## Release gate
 
 A new player can complete the primary task without coaching. Important state changes are communicated. The interface survives network failure, interrupted motion, and supported viewport changes. The actual result has been inspected in Roblox Studio Play mode. Code generation or successful import alone is not a test.
