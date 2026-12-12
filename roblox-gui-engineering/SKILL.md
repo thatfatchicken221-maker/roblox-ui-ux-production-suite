@@ -123,6 +123,14 @@ Keep server-only logic and secrets out of ReplicatedStorage and LocalScripts.
 
 Inspect Explorer and instance classes; read the first relevant Output error; confirm Script/LocalScript/ModuleScript context; check parentage, Enabled, Visible, Active, Selectable, ZIndex, clipping, and layout ownership; inspect constraints before changing offsets; test in Play mode with intended inputs; reopen the screen to detect duplicate connections.
 
+## Skill-local reference files
+
+These files are bundled inside this skill's own references folder:
+- [Component architecture blueprints](references/component-architecture-blueprints.md)
+- [Reusable component patterns](references/reusable-component-patterns.md)
+
+Use them when defining Explorer structure, component contracts, and reusable UI elements.
+
 ## Production acceptance
 
 Hierarchy and component contracts are clear; events do not duplicate; layout ownership is consistent; async actions have success/failure paths; server validates consequential actions; screens reopen without stale state; input parity is tested; actual Studio result is verified.
