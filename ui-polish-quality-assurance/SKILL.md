@@ -1,25 +1,25 @@
 ---
 name: ui-polish-quality-assurance
-description: Finalise Roblox interfaces through consistent component states, purposeful TweenService motion, cleanup, accessibility and readability checks, performance review, visual regression, and structured Roblox Studio QA.
+description: Validate and polish Roblox interfaces using consistent component states, purposeful TweenService motion, event/tween cleanup, accessibility, performance profiling, screenshot comparison, and a structured Studio release gate.
 ---
 
-# UI Polish & Quality Assurance — V2.0
+# UI Polish & Quality Assurance — V3.0
 
 ## Mission
 
-Polish makes state and interaction clearer. It must not slow down the player, obscure information, or create maintenance problems. QA is part of production, not just a cosmetic final pass.
+Polish should make state clearer and interactions feel responsive. It must not slow down the player, obscure information, or create maintenance/performance problems. QA is a production phase, not a decorative final pass.
 
-## Shared state language
+## 1. Shared state language
 
-Default, hover, focused, pressed, selected, disabled, pending, success, and error states must be visually distinguishable where relevant. Do not rely on colour alone; combine colour with text, shape, icon, border, or position.
+Default, hover, focused, pressed, selected, disabled, pending, success, and error states must be visually distinguishable where relevant. Do not use colour alone; combine it with text, icon, shape, border, or position.
 
-## Motion system
+## 2. Motion tokens and rules
 
-Define shared timing/easing tokens for micro feedback, panel transitions, and meaningful sequences. Small feedback may start around 0.08–0.18 seconds and panel transitions around 0.16–0.28 seconds. These are tuning suggestions, not engine requirements.
+Define shared timing/easing for micro feedback, panel transitions, and meaningful sequences. Starting points: 0.08–0.18 seconds for small feedback and 0.16–0.28 seconds for panel transitions. These are design suggestions, not engine requirements.
 
-Use TweenService for meaningful property transitions. Avoid per-frame tween creation and conflicting tweens that overwrite a newer state.
+Use TweenService for meaningful property transitions. Cancel conflicting tweens before starting a new state. Keep a final stable value. Never create tweens every frame.
 
-## Example tween controller
+## 3. Example tween controller
 
 ~~~lua
 --!strict
@@ -80,39 +80,35 @@ end
 return TweenController
 ~~~
 
-The owning screen/controller must clean up active tweens and event connections when the component is removed. Check object lifetime before completion callbacks update UI.
+The screen/controller that creates the tween owns its cleanup. Disconnect events and cancel active tweens when the component is removed. Ensure completion callbacks do not update destroyed or replaced UI.
 
-## Accessibility and clarity
+## 4. Accessibility and clarity
 
-Keep text readable and contrast sufficient. Do not rely on colour alone for state. Label unfamiliar icons. Avoid tiny/tightly packed touch targets. Preserve visible keyboard/gamepad focus. Essential information must not exist only in hover tooltips. Allow longer translated labels and player names. Avoid rapid flashing and excessive pulsing. If the game implements a reduced-motion preference, honour it consistently.
+Keep text readable and contrast sufficient. Do not rely on colour alone for state. Label unfamiliar icons. Avoid tiny/tightly packed touch targets. Preserve visible keyboard/gamepad focus. Essential information must not exist only in hover tooltips. Allow longer translated labels and player names. Avoid rapid flashing and excessive pulsing. Honour a reduced-motion preference if the game implements one.
 
-Do not promise screen-reader behaviour without testing the actual UI objects, device, and platform.
+Do not promise screen-reader behaviour without testing actual objects, device, and platform.
 
-## Performance and lifecycle
+## 5. Performance and lifecycle
 
-Reuse components and update only changed properties. Avoid rebuilding entire trees for simple updates and avoid unnecessary per-frame polling. Disconnect events when components are removed. Cancel active tweens on teardown. Avoid needless transparency layers, blur, gradients, nested instances, and expensive list rebuilds. Use loading states for asset/network waits.
+Reuse components and update only changed properties. Avoid rebuilding entire trees for simple updates and avoid unnecessary per-frame polling. Disconnect event connections on teardown. Cancel active tweens. Avoid needless transparency layers, blur, gradients, nested instances, and unbounded list rebuilds. Use loading states for asset/network waits.
 
-## Visual regression
+For performance issues, reproduce with a realistic number of cards/items and use Studio performance tools rather than guessing from an empty screen.
 
-Capture consistent before/after images at the same viewport and compare alignment, spacing, typography, wrapping, clipping, component states, Z-order, contrast, and responsive behaviour. Screenshot review is not runtime validation unless the UI was actually run in Studio.
+## 6. Visual regression
 
-## Roblox Studio QA matrix
+Capture the same screen at the same viewport before and after a change. Compare alignment, spacing, typography, wrapping, clipping, component states, Z-order, contrast, and responsive behaviour. Screenshot review is not runtime validation unless the UI was run in Studio.
 
-Function: every button/input works; back/close/cancel/confirm paths work; loading/empty/error/success states are covered; network failures recover; reopening does not duplicate connections; server-backed outcomes are authoritative.
+## 7. Roblox Studio QA matrix
 
-Visual: no clipping, overlap, hidden controls, or accidental scrollbars; typography and tokens are consistent; focused/selected/disabled/pending/error states are visible; long labels fit; animations do not block the task.
+Function: all controls work; back/close/cancel/confirm paths work; loading/empty/error/success states are covered; network failures recover; reopening does not duplicate connections; server-backed outcomes are authoritative.
 
-Platform: desktop/tablet/mobile checked where supported; touch targets usable; keyboard/gamepad tested where supported; safe areas and Roblox core UI do not obscure important content.
+Visual: no clipping, overlap, hidden controls, or accidental scrollbars; tokens consistent; focus/selected/disabled/pending/error states visible; long labels fit; animations do not block tasks.
 
-Performance: no unnecessary per-frame work; events/tweens clean up; realistic lists remain responsive; asset loading does not freeze the whole interface.
+Platform: desktop/tablet/mobile checked where supported; touch targets usable; keyboard/gamepad tested where supported; safe areas and core UI do not obscure content.
 
-## Skill-local reference files
+Performance: no unnecessary per-frame work; events/tweens clean up; realistic lists remain responsive; asset loading does not freeze the whole screen.
 
-These files are bundled inside this skill's own references folder:
-- [Component states and motion](references/component-states-motion-reference.md)
-- [Studio QA playtest matrix](references/studio-qa-playtest-matrix.md)
-
-Use them during state review, motion tuning, lifecycle cleanup, and final acceptance testing.
+Use references/studio-qa-playtest-matrix.md, references/studio-debugging-and-regression.md, references/ui-performance-release-gates.md, and references/component-states-motion-reference.md.
 
 ## Release gate
 
