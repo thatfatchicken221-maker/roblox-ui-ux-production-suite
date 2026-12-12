@@ -3,7 +3,7 @@ name: responsive-ui-systems
 description: Build adaptive Roblox interfaces for desktop, mobile, tablet, different aspect ratios, and supported input methods using scale-based sizing, layout objects, safe-area planning, and UI constraints. Use whenever a UI must work across devices.
 ---
 
-# Responsive UI Systems — V1.0
+# Responsive UI Systems — V1.1
 
 ## Mission
 
@@ -123,6 +123,10 @@ At minimum, test:
 - Gamepad if supported.
 
 For each, check clipping, text wrapping, overlap, panel bounds, hit targets, safe areas, focus order, and whether the hierarchy still makes sense.
+
+## Reference library workflow
+
+Use ../references/responsive-safe-area-reference.md to decide what reflows, collapses, moves into a sheet, or remains fixed across devices. Use ../references/screen-layout-patterns.md for starting compositions, then build a viewport test matrix for the actual experience. Do not treat a reference diagram as a pixel specification.
 
 ## Responsive quality checklist
 
