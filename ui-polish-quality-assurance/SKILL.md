@@ -1,139 +1,111 @@
 ---
 name: ui-polish-quality-assurance
-description: Add restrained UI motion and micro-interactions, improve accessibility and clarity, test visual consistency and performance, and run a Roblox Studio UI quality checklist. Use before finalising or shipping a game interface.
+description: Finalise Roblox interfaces through consistent component states, purposeful TweenService motion, cleanup, accessibility and readability checks, performance review, visual regression, and structured Roblox Studio QA.
 ---
 
-# UI Polish & Quality Assurance — V1.1
+# UI Polish & Quality Assurance — V2.0
 
 ## Mission
 
-Polish should clarify state and make interactions feel responsive. It should not distract from gameplay, hide information, or make the interface slower to use.
+Polish makes state and interaction clearer. It must not slow down the player, obscure information, or create maintenance problems. QA is part of production, not just a cosmetic final pass.
 
-## Motion principles
+## Shared state language
 
-- Use short, purposeful transitions for hover, press, open, close, selection, and progress feedback.
-- Use consistent easing and durations across related components.
-- Avoid animating every element independently when one grouped transition is clearer.
-- Do not make an essential action wait for a long decorative animation.
-- Ensure a panel remains usable if an animation is interrupted or skipped.
-- Do not use flashing or rapid motion as a default feedback technique.
+Default, hover, focused, pressed, selected, disabled, pending, success, and error states must be visually distinguishable where relevant. Do not rely on colour alone; combine colour with text, shape, icon, border, or position.
 
-## Example: reusable hover/press tween
+## Motion system
 
-This LocalScript example adds subtle scale feedback to one GuiButton using a UIScale. For touch and gamepad, also ensure the selected or focused state is clearly visible; hover alone is not enough.
+Define shared timing/easing tokens for micro feedback, panel transitions, and meaningful sequences. Small feedback may start around 0.08–0.18 seconds and panel transitions around 0.16–0.28 seconds. These are tuning suggestions, not engine requirements.
+
+Use TweenService for meaningful property transitions. Avoid per-frame tween creation and conflicting tweens that overwrite a newer state.
+
+## Example tween controller
 
 ~~~lua
 --!strict
 local TweenService = game:GetService("TweenService")
-local button = script.Parent :: GuiButton
 
-local scale = button:FindFirstChildOfClass("UIScale") :: UIScale?
-if not scale then
-    scale = Instance.new("UIScale")
-    scale.Scale = 1
-    scale.Parent = button
+local TweenController = {}
+TweenController.__index = TweenController
+
+function TweenController.new()
+    return setmetatable({
+        Active = {} :: {[Instance]: Tween},
+    }, TweenController)
 end
 
-local activeTween: Tween? = nil
-local function animateTo(targetScale: number, duration: number)
-    if activeTween then
-        activeTween:Cancel()
+function TweenController:Play(
+    object: Instance,
+    duration: number,
+    goals: {[string]: any}
+): Tween
+    local previous = self.Active[object]
+    if previous then
+        previous:Cancel()
+        self.Active[object] = nil
     end
 
-    local info = TweenInfo.new(
-        duration,
-        Enum.EasingStyle.Quad,
-        Enum.EasingDirection.Out
+    local tween = TweenService:Create(
+        object,
+        TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        goals
     )
 
-    activeTween = TweenService:Create(scale, info, {
-        Scale = targetScale,
-    })
-    activeTween:Play()
-end
-
-button.MouseEnter:Connect(function()
-    animateTo(1.035, 0.12)
-end)
-
-button.MouseLeave:Connect(function()
-    animateTo(1, 0.12)
-end)
-
-button.Activated:Connect(function()
-    animateTo(0.97, 0.06)
-    task.delay(0.07, function()
-        if button.Parent then
-            animateTo(1, 0.1)
+    self.Active[object] = tween
+    tween.Completed:Once(function()
+        if self.Active[object] == tween then
+            self.Active[object] = nil
         end
     end)
-end)
+
+    tween:Play()
+    return tween
+end
+
+function TweenController:Cancel(object: Instance)
+    local tween = self.Active[object]
+    if tween then
+        tween:Cancel()
+        self.Active[object] = nil
+    end
+end
+
+function TweenController:Destroy()
+    for object, tween in pairs(self.Active) do
+        tween:Cancel()
+        self.Active[object] = nil
+    end
+end
+
+return TweenController
 ~~~
 
-For production, connect and clean up event handlers with the component lifecycle. Avoid stacking multiple UIScale objects or creating a new tween on every frame.
+The owning screen/controller must clean up active tweens and event connections when the component is removed. Check object lifetime before completion callbacks update UI.
 
-## Accessibility and clarity checks
+## Accessibility and clarity
 
-- Do not rely on colour alone to communicate success, failure, selection, or rarity.
-- Keep important text readable and provide enough contrast against its background.
-- Use clear labels for unfamiliar icons.
-- Avoid overly small hit targets and tightly packed controls.
-- Preserve keyboard and gamepad focus visibility where supported.
-- Do not put essential instructions only in hover tooltips.
-- Allow text to wrap or grow where needed; check translated strings and longer player names.
-- Keep animation from being the only signal that a state changed.
+Keep text readable and contrast sufficient. Do not rely on colour alone for state. Label unfamiliar icons. Avoid tiny/tightly packed touch targets. Preserve visible keyboard/gamepad focus. Essential information must not exist only in hover tooltips. Allow longer translated labels and player names. Avoid rapid flashing and excessive pulsing. If the game implements a reduced-motion preference, honour it consistently.
 
-## Performance and maintainability
+Do not promise screen-reader behaviour without testing the actual UI objects, device, and platform.
 
-- Avoid rebuilding entire UI trees for small text or state changes.
-- Reuse components and update only the properties that changed.
-- Avoid unnecessary per-frame loops for ordinary UI updates; respond to events or state changes.
-- Disconnect event connections and cancel active tweens when components are removed.
-- Avoid excessive transparency layers, blur effects, gradients, and nested UI objects without a visual reason.
-- Keep asset loading and network-dependent content from blocking the entire interface.
-- Use placeholders or loading states where content may take time to appear.
+## Performance and lifecycle
 
-## Visual regression review
+Reuse components and update only changed properties. Avoid rebuilding entire trees for simple updates and avoid unnecessary per-frame polling. Disconnect events when components are removed. Cancel active tweens on teardown. Avoid needless transparency layers, blur, gradients, nested instances, and expensive list rebuilds. Use loading states for asset/network waits.
 
-For each screen, capture a screenshot at the same viewport size before and after a change. Compare:
+## Visual regression
 
-- Alignment and margins.
-- Typography and wrapping.
-- Component sizes and state appearance.
-- Z-order and clipping.
-- Contrast and readability.
-- Responsive behaviour at the same device presets.
+Capture consistent before/after images at the same viewport and compare alignment, spacing, typography, wrapping, clipping, component states, Z-order, contrast, and responsive behaviour. Screenshot review is not runtime validation unless the UI was actually run in Studio.
 
-A visual review is not an in-Studio test unless the interface has actually been run in Studio.
+## Roblox Studio QA matrix
 
-## Reference library workflow
+Function: every button/input works; back/close/cancel/confirm paths work; loading/empty/error/success states are covered; network failures recover; reopening does not duplicate connections; server-backed outcomes are authoritative.
 
-Use ../references/component-states-motion-reference.md as the shared state vocabulary and motion baseline. Use ../references/typography-iconography-reference.md when reviewing readability and icon meaning, and ../references/settings-accessibility-reference.md for accessible settings and preference controls. Treat the guides as review aids; confirm final behaviour in Roblox Studio.
+Visual: no clipping, overlap, hidden controls, or accidental scrollbars; typography and tokens are consistent; focused/selected/disabled/pending/error states are visible; long labels fit; animations do not block the task.
 
-## Studio QA checklist
+Platform: desktop/tablet/mobile checked where supported; touch targets usable; keyboard/gamepad tested where supported; safe areas and Roblox core UI do not obscure important content.
 
-### Functionality
-- Every button and input does the correct action.
-- Close, back, cancel, and confirm paths work.
-- Loading, empty, success, and error states are covered.
-- Network-dependent actions recover from failure.
-- Reopening screens does not duplicate connections or cause stale state.
+Performance: no unnecessary per-frame work; events/tweens clean up; realistic lists remain responsive; asset loading does not freeze the whole interface.
 
-### Visual quality
-- Components share a consistent design system.
-- Text and icons are aligned and legible.
-- No clipping, overlap, accidental scrollbars, or hidden controls.
-- Focus, selected, disabled, and pending states are visible.
-- Animations are smooth and do not block the task.
+## Release gate
 
-### Cross-platform
-- Desktop, mobile, and tablet layouts are checked where supported.
-- Touch targets are usable.
-- Keyboard and gamepad navigation is tested where supported.
-- Safe areas and Roblox core UI are not obscuring key content.
-
-### Final acceptance
-- A player unfamiliar with the UI can complete the primary task without coaching.
-- Every important state change is communicated clearly.
-- The UI remains functional if an animation does not complete.
-- The actual Roblox Studio result has been inspected in Play mode.
+A new player can complete the primary task without coaching. Important state changes are communicated. The interface survives network failure, interrupted motion, and supported viewport changes. The actual result has been inspected in Roblox Studio Play mode. Code generation or successful import alone is not a test.
