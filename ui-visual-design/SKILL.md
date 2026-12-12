@@ -59,6 +59,7 @@ Use the two skill-local references and the shared library:
 - references/typography-iconography-reference.md
 - references/visual-reference-critique-scorecard.md
 - references/visual-style-systems.md
+- references/visual-design-casebook.md
 
 ## Phase 3 — Define the visual direction
 
