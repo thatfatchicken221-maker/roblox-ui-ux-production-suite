@@ -3,7 +3,7 @@ name: responsive-ui-systems
 description: Engineer adaptive Roblox UI for desktop, laptop, tablet, mobile, varying aspect ratios, safe areas, player text-size preferences, and supported input methods using native layout objects and deliberate reflow.
 ---
 
-# Responsive UI Systems — V3.0
+# Responsive UI Systems — V3.1
 
 ## Mission
 
@@ -120,7 +120,5 @@ Use references/responsive-breakpoint-recipes.md, references/responsive-safe-area
 The layout reflows instead of shrinking; important controls remain reachable; text remains readable at player-preferred sizes; constraints are tested at extremes; safe areas are respected; and all supported input paths are tested.
 
 ## V3.1 reference integration — layout adaptation and device validation
-
-- references/adaptive-layout-recipes.md
 
 Use the recipes to define wide, standard, compact and minimal layouts from content fit, then validate the supported viewport and input matrix.
