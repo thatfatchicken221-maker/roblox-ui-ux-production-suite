@@ -113,3 +113,9 @@ Use references/studio-qa-playtest-matrix.md, references/studio-debugging-and-reg
 ## Release gate
 
 A new player can complete the primary task without coaching. Important state changes are communicated. The interface survives network failure, interrupted motion, and supported viewport changes. The actual result has been inspected in Roblox Studio Play mode. Code generation or successful import alone is not a test.
+
+## V3.1 reference integration — functional, visual, lifecycle and release verification
+
+- references/release-evidence-test-catalogue.md
+
+Use the catalogue as repeatable test cases and record actual evidence. Do not mark an untested case as passed.
