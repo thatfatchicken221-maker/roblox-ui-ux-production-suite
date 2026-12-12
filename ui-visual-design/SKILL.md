@@ -1,71 +1,66 @@
 ---
 name: ui-visual-design
-description: Plan and design polished Roblox game interfaces with strong visual hierarchy, coherent art direction, typography, colour, spacing, component styling, and reference accuracy. Use when creating or redesigning menus, HUDs, shops, inventories, settings, popups, or other game UI.
+description: Design distinctive, production-ready Roblox interfaces using reference analysis, art direction, screen hierarchy, design tokens, typography, component states, composition patterns, and a detailed implementation handoff.
 ---
 
-# UI Visual Design — V1.1
+# UI Visual Design — V2.0
 
 ## Mission
 
-Create interfaces that look intentional, legible, distinctive, and appropriate to the game. Design the information system before decorating it. A visually attractive screen is not successful if players cannot understand what matters or what to do next.
+Translate the game's identity and player task into a deliberate visual system. The result should feel made for the game, not like a generic generated template.
 
-## Start with a design brief
+A successful screen communicates key information immediately, makes the next action obvious, and expresses the game's identity without sacrificing readability.
 
-Before proposing a layout, identify:
+## Production workflow
 
-- Game genre, audience, tone, and camera perspective.
-- The player's current activity and the most important information at that moment.
-- Required screens, panels, popups, HUD elements, and navigation relationships.
-- Supported platforms and input methods.
-- Any supplied visual references, existing brand assets, fonts, icons, or colour rules.
-- What must remain unchanged in the existing project.
+1. Gather the game brief, player task, platforms, required screens, references, and existing UI constraints.
+2. Analyse references and separate observed evidence from assumptions.
+3. Rank information by urgency, frequency, and consequence.
+4. Choose a screen composition suited to the task.
+5. Define reusable visual tokens before individual components.
+6. Specify component roles and states.
+7. Review at gameplay size and small viewport size.
+8. Deliver a buildable screen specification to GUI Engineering.
 
-When a reference image is provided, separate evidence from interpretation. Record its layout, relative proportions, alignment, typography style, colour roles, spacing rhythm, icon style, and information density. Do not copy unrelated game branding, logos, names, or proprietary artwork. Match the design language and layout requirements, not another game's identity.
+## Reference analysis
 
-## Visual hierarchy workflow
+For each supplied screenshot, record screen purpose and player task; main regions and relative proportions; alignment axes, margins, and spacing rhythm; typography roles and relative scale; colour roles; surfaces and borders; icon family and optical size; information density; visible states; responsive assumptions; and unknowns.
 
-1. List all information and actions on the screen.
-2. Rank each by urgency, frequency, and consequence.
-3. Define one primary action, a small number of secondary actions, and clearly de-emphasised tertiary information.
-4. Group related items into panels or sections.
-5. Use alignment, scale, spacing, contrast, and position to communicate hierarchy.
-6. Check the screen at its intended gameplay distance and at a smaller device size.
+Separate observed evidence, reasonable inference, and unknowns. If references conflict, identify the conflict rather than silently choosing one. Recreate transferable layout and visual principles; do not copy another game's logos, characters, proprietary artwork, or unique identity.
 
-A player should be able to answer quickly: Where am I? What matters? What can I do? What happens next?
+Use the companion reference library when available, especially the screen layout, HUD, inventory/shop, typography, and screen specification guides.
 
-## Design-system rules
+## Hierarchy rules
 
-Create reusable tokens before styling individual screens:
+Rank every element by urgency, frequency, and consequence if missed. Establish one primary focus, a few secondary elements, and clearly quieter metadata.
 
-- **Colour roles:** background, surface, elevated surface, primary text, secondary text, accent, success, warning, danger, disabled, and focus.
-- **Spacing scale:** choose a small consistent scale (for example 4, 8, 12, 16, 24, 32) and use it deliberately.
-- **Type scale:** define display, heading, body, caption, and button roles. Keep body and action text comfortably readable.
-- **Shape language:** define corner radius, border thickness, shadow depth, and divider treatment.
-- **Component states:** default, hover, pressed, selected, disabled, loading, and focused.
+Use position, size, weight, spacing, contrast, and grouping to communicate priority. Avoid making every card, label, badge, and button equally prominent.
 
-Use shared tokens or a central Theme ModuleScript where practical. Avoid scattering arbitrary RGB values, font sizes, corner radii, and padding values across unrelated components.
+For a typical menu, prioritise screen context, main content, primary action, navigation, then secondary metadata. A HUD may require a different hierarchy to keep real-time information visible without blocking play.
 
-### Example: shared visual tokens in Luau
+## Shared design tokens
 
-Place this ModuleScript somewhere accessible to the client UI, such as a UI package folder in ReplicatedStorage.
+Create semantic tokens before styling screens. Example Theme ModuleScript:
 
 ~~~lua
 --!strict
 local Theme = {}
 
-Theme.Colors = {
-    Background = Color3.fromRGB(13, 16, 22),
-    Surface = Color3.fromRGB(25, 30, 40),
-    SurfaceRaised = Color3.fromRGB(35, 42, 55),
-    TextPrimary = Color3.fromRGB(245, 247, 250),
-    TextSecondary = Color3.fromRGB(169, 179, 194),
-    Accent = Color3.fromRGB(95, 145, 255),
-    Success = Color3.fromRGB(73, 190, 130),
-    Warning = Color3.fromRGB(242, 185, 75),
-    Danger = Color3.fromRGB(232, 92, 100),
+Theme.Color = {
+    Background = Color3.fromRGB(12, 15, 21),
+    Surface = Color3.fromRGB(23, 28, 37),
+    SurfaceRaised = Color3.fromRGB(34, 41, 53),
+    Border = Color3.fromRGB(65, 76, 94),
+    Text = Color3.fromRGB(244, 247, 252),
+    TextMuted = Color3.fromRGB(165, 176, 192),
+    Accent = Color3.fromRGB(103, 151, 255),
+    Positive = Color3.fromRGB(79, 190, 132),
+    Caution = Color3.fromRGB(241, 183, 76),
+    Negative = Color3.fromRGB(229, 91, 101),
 }
 
-Theme.Spacing = {
+Theme.Space = {
+    XXS = 2,
     XS = 4,
     SM = 8,
     MD = 12,
@@ -76,75 +71,53 @@ Theme.Spacing = {
 
 Theme.Type = {
     Display = 36,
-    Heading = 26,
-    Subheading = 20,
+    Title = 28,
+    Heading = 22,
     Body = 16,
-    Caption = 13,
+    Label = 14,
+    Caption = 12,
     Button = 16,
+}
+
+Theme.Radius = {
+    Small = 6,
+    Medium = 10,
+    Large = 16,
 }
 
 return Theme
 ~~~
 
-Use the example as a starting point only. Tune the palette and type scale to the game's art direction and test legibility on real devices.
+These are starting values, not universal requirements. Adapt them to the art direction and validate on supported devices.
 
-## Composition and typography
+Token requirements: semantic colour roles; consistent spacing; type roles; limited shape/border/shadow system; component states; no arbitrary near-duplicate values scattered across screens.
 
-- Prefer clear alignment edges and consistent margins over scattered floating elements.
-- Use whitespace to separate groups; do not fill every empty area with decoration.
-- Limit the number of competing accent colours.
-- Use a typeface that fits the tone but keeps key text readable.
-- Avoid long all-caps paragraphs, excessive outlines, tiny captions, and decorative fonts for instructions.
-- Keep text labels concise. Pair icons with labels when their meaning is not universally obvious.
-- Preserve room for localisation; translated strings can be longer than English.
+## Screen composition recipes
 
-## Roblox-specific visual considerations
+**Main menu:** one dominant Play action, clear identity, supporting hero art, quieter secondary navigation, reachable settings/profile, uncluttered background.
 
-- Roblox interfaces appear on different screen sizes and aspect ratios. Design a hierarchy that can reflow or collapse, not merely shrink.
-- Account for Roblox core UI and device safe areas. Keep essential actions away from screen edges and common obstruction zones.
-- Use UIStroke, UICorner, UIPadding, and layout objects with restraint and consistency.
-- Treat image assets as part of the design system: use consistent icon weight, corner treatment, and visual quality. Do not invent asset IDs or imply that an asset belongs to the project when it has not been supplied.
-- Ensure UI text remains readable over bright, dark, or changing 3D backgrounds.
+**HUD:** only active-play information, clear gameplay focal area, grouped resources, reachable action controls, temporary alerts that do not become permanent clutter.
 
-## Anti-generic quality bar
+**Inventory:** search and filters near the collection, consistent card dimensions, selected-item detail, distinct owned/equipped/locked/new states.
 
-Avoid the common signs of a generic generated interface:
+**Shop:** clear item identity, contents, cost, ownership, availability, and purchase state. Do not imply a purchase succeeded until the server confirms it.
 
-- Random gradients, glows, outlines, particles, and glass panels without a clear purpose.
-- Decorative labels that do not communicate real game information.
-- Placeholder text or invented logos left in the finished design.
-- Every button having the same visual priority.
-- Repeated cards with no meaningful content distinction.
-- Inconsistent icon styles, spacing, or typography.
+**Settings:** logical categories, toggles for binary choices, sliders for continuous values, visible values, clear reset scope, discoverable accessibility options.
 
-Use effects only when they improve hierarchy, state feedback, or the game's visual identity.
+## Typography and iconography
 
-## Required design handoff
+Use one primary type family and a second only if it adds a real role. Use size and weight before decorative outlines. Keep instructions and prices readable. Avoid long all-caps text and tiny metadata. Use clear action verbs. Keep icon family, stroke, fill, and optical sizing consistent. Pair unfamiliar icons with labels. Do not use emoji as production icons unless it is a deliberate art direction choice.
 
-For each screen, provide:
+## Anti-generic visual quality
 
-1. Screen purpose and primary player task.
-2. Layout map with hierarchy and grouping.
-3. Design tokens used.
-4. Component inventory and states.
-5. Required text and image assets.
-6. Responsive behaviour notes.
-7. Open questions and assumptions.
+Reject random neon glows, gradients, glass panels, particles, outlines, fake statistics, unexplained badges, placeholder icons, invented logos, excessive nested cards, and animations without purpose.
 
-## Reference library workflow
+For each effect, state whether it supports hierarchy, affordance, state, atmosphere, or feedback. Remove it when it serves none of these.
 
-Use these companion guides before inventing a layout:
-- ../references/screen-layout-patterns.md for main menu, HUD, inventory, shop, settings, modal, and toast compositions.
-- ../references/typography-iconography-reference.md for type roles, icon semantics, labels, and visual rhythm.
-- ../references/inventory-and-shop-patterns.md for item browsing and purchasing.
+## Buildable screen handoff
 
-Select a pattern, explain why it fits the player's task, and adapt it to the supplied reference and game's identity. Do not copy a blueprint as a fixed template. When the user supplies a screenshot, use the analysis worksheet in ../references/README.md and separate visible evidence from assumptions.
+Specify screen purpose/player task; layout map and relative proportions; hierarchy; component inventory/content; tokens/type roles; states; navigation entry/exit/back; target devices/responsive changes; required real assets and missing assets; observed facts, assumptions, and open questions.
 
-## Final review checklist
+## Acceptance checklist
 
-- The primary action is visually obvious.
-- Text, icons, and controls are readable at actual play size.
-- Visual language is consistent across screens.
-- Important information is not hidden by decoration.
-- The design supports the game's identity rather than looking like a generic template.
-- All reference-derived assumptions are identified and reviewed.
+Primary focus is obvious; visual identity fits the game; text and icons have real meaning; controls are legible at actual play size; states are defined; screen adapts to narrow sizes; references were analysed rather than copied; handoff is specific enough to build.
