@@ -54,7 +54,7 @@ Separate observations into:
 
 Do not copy another game's logos, characters, proprietary artwork, or unique identity. Extract layout logic, composition, hierarchy, and broad stylistic principles.
 
-Use the two skill-local references and the shared library:
+Use the skill-local references and the shared library:
 - references/screen-layout-patterns.md
 - references/typography-iconography-reference.md
 - references/visual-reference-critique-scorecard.md
