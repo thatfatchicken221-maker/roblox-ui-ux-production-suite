@@ -108,7 +108,7 @@ Platform: desktop/tablet/mobile checked where supported; touch targets usable; k
 
 Performance: no unnecessary per-frame work; events/tweens clean up; realistic lists remain responsive; asset loading does not freeze the whole screen.
 
-Use references/studio-qa-playtest-matrix.md, references/studio-debugging-and-regression.md, references/ui-performance-release-gates.md, and references/component-states-motion-reference.md.
+Use references/studio-qa-playtest-matrix.md, references/studio-debugging-and-regression.md, references/ui-performance-release-gates.md, and references/component-states-motion-reference.md, and references/release-evidence-test-catalogue.md.
 
 ## Release gate
 
