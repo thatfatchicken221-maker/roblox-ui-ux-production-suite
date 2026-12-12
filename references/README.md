@@ -1,14 +1,22 @@
-# UI/UX Production Reference Library — V3.0
+# UI/UX Production Reference Library — V3.1
 
-Companion library for Roblox UI/UX Production Suite V3.0. These are original annotated blueprints and technical guides, not extra Agent Skills or copied game screenshots.
+Companion library for Roblox UI/UX Production Suite V3.1. These are original annotated blueprints and technical guides, not extra Agent Skills or copied game screenshots.
 
 ## Per-skill reference bundles
-Each skill folder contains four Markdown references:
-- UI Visual Design: screen layouts, typography/iconography, visual critique scorecard, visual style systems.
-- Roblox GUI Engineering: component architecture, reusable components, screen-controller lifecycle, data-driven UI components.
-- UX & Interaction Design: navigation/state machines, data/server boundaries, async transaction states, navigation/focus/modal patterns.
-- Responsive UI Systems: safe areas, breakpoints, viewport/text scaling, device test matrix.
-- UI Polish & QA: component states/motion, Studio QA matrix, debugging/regression, performance/release gates.
+Each skill folder contains five Markdown references:
+- UI Visual Design: screen layouts, typography/iconography, visual critique scorecard, visual style systems, visual design casebook.
+- Roblox GUI Engineering: component architecture, reusable components, screen-controller lifecycle, data-driven UI components, component implementation playbook.
+- UX & Interaction Design: navigation/state machines, data/server boundaries, async transaction states, navigation/focus/modal patterns, player journey casebook.
+- Responsive UI Systems: safe areas, breakpoints, viewport/text scaling, device test matrix, adaptive layout recipes.
+- UI Polish & QA: component states/motion, Studio QA matrix, debugging/regression, performance/release gates, release-evidence test catalogue.
+
+## New V3.1 skill references
+
+- [Visual Design Casebook](../ui-visual-design/references/visual-design-casebook.md)
+- [Component Implementation Playbook](../roblox-gui-engineering/references/component-implementation-playbook.md)
+- [Player Journey Casebook](../ux-interaction-design/references/player-journey-casebook.md)
+- [Adaptive Layout Recipes](../responsive-ui-systems/references/adaptive-layout-recipes.md)
+- [Release Evidence Test Catalogue](../ui-polish-quality-assurance/references/release-evidence-test-catalogue.md)
 
 ## Shared master library
 
