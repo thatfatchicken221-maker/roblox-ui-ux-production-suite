@@ -224,3 +224,9 @@ Inspect Explorer and instance classes; read the first relevant Output error; con
 ## Acceptance
 
 Hierarchy and contracts are clear; components can be reused; layout ownership is consistent; events and tweens clean up; lists have empty/loading/error states; remote results are authoritative; screens reopen without stale state; and the actual Studio runtime has been tested.
+
+## V3.1 reference integration — component contracts, architecture and implementation review
+
+- references/component-implementation-playbook.md
+
+Use the playbook to define component ownership, layout ownership, data boundaries and cleanup before implementation.
