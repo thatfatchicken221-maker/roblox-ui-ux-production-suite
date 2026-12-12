@@ -22,6 +22,7 @@ This repository contains **exactly five Agent Skills** plus a companion Markdown
 - Expanded the companion library with architecture blueprints, reusable component patterns, state machines, data-driven UI, input/gamepad guidance, motion recipes, breakpoint recipes, screen specs, and a Studio QA matrix.
 - Kept exactly five skill IDs and folder names stable.
 - Kept all skill instructions and reference documents Markdown-only.
+- Added two skill-local Markdown reference files inside each skill's own references/ folder, matching the Blender pack's import structure. The shared root reference library remains available as a master index.
 
 ## Import
 
