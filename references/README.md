@@ -1,11 +1,11 @@
 # UI/UX Production Reference Library — V3.0
 
-Companion reference library for Roblox UI/UX Production Suite V3.0. These are original annotated blueprints and technical guides, not extra Agent Skills or copied game screenshots.
+Companion library for Roblox UI/UX Production Suite V3.0. These are original annotated blueprints and technical guides, not extra Agent Skills or copied game screenshots.
 
-## Skill-local references
-Each skill folder contains four Markdown references so RoPilot can associate them with the individual skill:
+## Per-skill reference bundles
+Each skill folder contains four Markdown references:
 - UI Visual Design: screen layouts, typography/iconography, visual critique scorecard, visual style systems.
-- Roblox GUI Engineering: component architecture, reusable components, screen controller lifecycle, data-driven UI components.
+- Roblox GUI Engineering: component architecture, reusable components, screen-controller lifecycle, data-driven UI components.
 - UX & Interaction Design: navigation/state machines, data/server boundaries, async transaction states, navigation/focus/modal patterns.
 - Responsive UI Systems: safe areas, breakpoints, viewport/text scaling, device test matrix.
 - UI Polish & QA: component states/motion, Studio QA matrix, debugging/regression, performance/release gates.
