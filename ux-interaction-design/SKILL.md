@@ -122,6 +122,14 @@ GuiButton.Activated supports common activation, but it does not replace testing 
 
 Ask an unfamiliar player to complete the main task without coaching. Record completion, hesitation, backtracking, misclicks, misunderstood labels, and recovery from failures. Fix the biggest friction point first.
 
+## Skill-local reference files
+
+These files are bundled inside this skill's own references folder:
+- [Navigation and state-machine patterns](references/navigation-and-state-machine-patterns.md)
+- [Data-driven UI and server boundaries](references/data-driven-ui-and-server-boundaries.md)
+
+Use them when mapping flows, pending/success/error states, and server-backed actions.
+
 ## Acceptance checklist
 
 Purpose and exit path are defined; every control has an action/state model; pending prevents duplicate activation; server confirms consequential results; errors explain recovery; modals do not trap players; supported input paths are tested.
