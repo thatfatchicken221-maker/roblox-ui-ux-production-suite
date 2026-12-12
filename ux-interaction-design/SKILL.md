@@ -176,3 +176,9 @@ Ask an unfamiliar player to complete the primary task without coaching. Record c
 ## Acceptance
 
 Every screen has a purpose and exit route; controls have explicit states; pending blocks duplicate actions; server confirms consequential results; errors explain recovery; focus is visible; supported inputs work; and no modal traps the player.
+
+## V3.1 reference integration — journey mapping, state modelling and usability test
+
+- references/player-journey-casebook.md
+
+Use the casebook to specify normal, rejected, delayed, unknown-result and exit paths for consequential interactions.
