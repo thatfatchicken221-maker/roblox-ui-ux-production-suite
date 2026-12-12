@@ -172,6 +172,7 @@ Ask an unfamiliar player to complete the primary task without coaching. Record c
 - references/data-driven-ui-and-server-boundaries.md
 - references/async-transaction-state-patterns.md
 - references/navigation-focus-modal-patterns.md
+- references/player-journey-casebook.md
 
 ## Acceptance
 
