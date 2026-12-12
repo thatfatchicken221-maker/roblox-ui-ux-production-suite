@@ -3,7 +3,7 @@ name: ux-interaction-design
 description: Design player flows, navigation, interaction states, feedback, confirmations, empty and error states, and input behaviour for Roblox game interfaces. Use when defining how menus and controls behave, not just how they look.
 ---
 
-# UX & Interaction Design — V1.0
+# UX & Interaction Design — V1.1
 
 ## Mission
 
@@ -119,6 +119,10 @@ Ask a tester to complete the main task without verbal coaching. Observe:
 7. Can they complete the task on each supported input method?
 
 Record task completion, hesitation points, misclicks, and misunderstandings. Fix the largest friction point before adding decoration.
+
+## Reference library workflow
+
+Use ../references/screen-layout-patterns.md for screen entry/exit patterns and modal composition, ../references/inventory-and-shop-patterns.md for purchase and collection states, and ../references/component-states-motion-reference.md for state and feedback definitions. Include empty, loading, pending, success, and failure states wherever they apply.
 
 ## UX quality checklist
 
