@@ -1,53 +1,63 @@
 ---
 name: roblox-gui-engineering
-description: Implement maintainable Roblox on-screen interfaces using ScreenGui, GuiObjects, layout objects, constraints, reusable Luau components, and safe client/server architecture. Use when building or debugging GUI systems in Roblox Studio.
+description: Implement maintainable Roblox GUI systems using ScreenGui, native GuiObjects, layouts, constraints, reusable Luau components, modular controllers, data-driven lists, and secure client/server boundaries.
 ---
 
-# Roblox GUI Engineering — V1.1
+# Roblox GUI Engineering — V2.0
 
 ## Mission
 
-Turn a UI design into a clean, maintainable Roblox GUI hierarchy and working Luau implementation. Prefer native Roblox UI objects and layout systems over brittle manual pixel positioning.
+Turn a screen specification into a reliable Roblox hierarchy and maintainable Luau implementation. Prefer native UI objects, layout systems, and clear component boundaries over brittle one-off positioning and giant scripts.
 
-## Choose the right container
+## Architecture
 
-- Use ScreenGui for standard on-screen player UI.
-- Use SurfaceGui when UI belongs on a 3D surface.
-- Use BillboardGui when UI should face the camera above or near a world object.
-- On-screen UI is commonly cloned from StarterGui into each player's PlayerGui and controlled by LocalScripts.
+Separate responsibilities: Screen layer (ScreenGui and major roots); View components (buttons, cards, tabs, meters, rows, dialogs); Controller layer (input and screen state); Theme/config layer; Data adapter; and Server services for authoritative purchases, rewards, currency, ownership, and permissions.
 
-## Recommended hierarchy pattern
-
-Use names that communicate purpose and keep related components grouped. A typical screen might look like this:
+Example hierarchy:
 
 ~~~text
 StarterGui
-└── MainMenuGui (ScreenGui)
-    ├── Root (Frame)
-    │   ├── Background (Frame or ImageLabel)
-    │   ├── Header (Frame)
-    │   ├── Navigation (Frame)
-    │   ├── Content (Frame)
-    │   └── Footer (Frame)
-    └── MainMenuController (LocalScript)
+└── GameUI (ScreenGui)
+    ├── Screens
+    │   ├── MainMenu
+    │   ├── Inventory
+    │   └── Settings
+    ├── SharedComponents
+    │   ├── PrimaryButton
+    │   ├── ItemCard
+    │   └── Modal
+    └── UIController (LocalScript)
+
+ReplicatedStorage
+└── Shared
+    ├── UI
+    │   └── Theme (ModuleScript)
+    └── Remotes
+
+ServerScriptService
+└── Services
+    └── PurchaseService
 ~~~
 
-For larger projects, split controllers and reusable components into ModuleScripts. Avoid one enormous LocalScript that owns every screen, animation, and remote call.
+Inspect the existing Explorer tree before reorganising it. Preserve working systems unless the task requires a refactor.
 
-## Native UI construction principles
+## Choose the correct container
 
-- Use Frame, TextLabel, TextButton, ImageLabel, ImageButton, and TextBox for their intended roles.
-- Use UIListLayout, UIGridLayout, or UIPageLayout for repeated or navigable content.
-- Use UIPadding to define internal spacing.
-- Use UICorner and UIStroke for consistent appearance.
-- Use UISizeConstraint, UIAspectRatioConstraint, UIScale, and UITextSizeConstraint when a component needs controlled sizing.
-- Set AnchorPoint, Position, Size, and ZIndex intentionally. Explain the coordinate choice in non-trivial layouts.
-- Prefer GuiButton.Activated when a button should respond across mouse, touch, and gamepad activation.
-- Use layout objects for collections rather than assigning a unique hard-coded position to every repeated card.
+ScreenGui: standard on-screen 2D UI. SurfaceGui: UI on a 3D surface. BillboardGui: camera-facing UI in the 3D world. StarterGui: common source for ScreenGui instances cloned into each player's PlayerGui.
 
-## Example: reusable button factory
+On-screen presentation/input is generally client-side. The server owns authoritative game state.
 
-This client-side ModuleScript creates a basic button with named children and a single activation signal. Call it from a LocalScript.
+## Native layouts and constraints
+
+Use UIListLayout for rows/columns, UIGridLayout for regular grids, UIPageLayout for pages, UIPadding for margins, UICorner/UIStroke for consistent shape, UIAspectRatioConstraint for fixed ratios, UISizeConstraint for min/max sizes, UITextSizeConstraint for bounded text, AutomaticSize for tested content-driven sizing, and ScrollingFrame for long content.
+
+A layout object controls child placement. Do not also manually assign conflicting Position/Size values to children it controls.
+
+## Reusable component contract
+
+Every component documents required parent/children, configurable properties, callback/event, supported states, responsive behaviour, lifetime owner, cleanup method, and dependencies.
+
+### Example button component
 
 ~~~lua
 --!strict
@@ -56,18 +66,21 @@ local ButtonFactory = {}
 export type ButtonOptions = {
     Name: string?,
     Text: string,
+    Parent: Instance,
     Size: UDim2?,
     BackgroundColor: Color3?,
-    TextColor: Color3?,
-    Parent: Instance,
+    OnActivated: (() -> ())?,
 }
 
 function ButtonFactory.create(options: ButtonOptions): TextButton
+    assert(options.Parent, "ButtonFactory requires a Parent")
+
     local button = Instance.new("TextButton")
     button.Name = options.Name or "ActionButton"
     button.Size = options.Size or UDim2.fromOffset(220, 52)
-    button.BackgroundColor3 = options.BackgroundColor or Color3.fromRGB(45, 95, 190)
-    button.TextColor3 = options.TextColor or Color3.fromRGB(255, 255, 255)
+    button.BackgroundColor3 = options.BackgroundColor
+        or Color3.fromRGB(50, 100, 195)
+    button.TextColor3 = Color3.fromRGB(255, 255, 255)
     button.Text = options.Text
     button.Font = Enum.Font.GothamSemibold
     button.TextSize = 16
@@ -80,11 +93,9 @@ function ButtonFactory.create(options: ButtonOptions): TextButton
     corner.CornerRadius = UDim.new(0, 10)
     corner.Parent = button
 
-    local stroke = Instance.new("UIStroke")
-    stroke.Thickness = 1
-    stroke.Transparency = 0.55
-    stroke.Color = Color3.fromRGB(210, 225, 255)
-    stroke.Parent = button
+    if options.OnActivated then
+        button.Activated:Connect(options.OnActivated)
+    end
 
     return button
 end
@@ -92,62 +103,26 @@ end
 return ButtonFactory
 ~~~
 
-Example usage in a LocalScript:
+For production, let a screen controller own event connections and clean them up when the screen closes. Do not hide server side effects inside visual components.
 
-~~~lua
---!strict
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local uiFolder = ReplicatedStorage:WaitForChild("UI")
-local ButtonFactory = require(uiFolder:WaitForChild("ButtonFactory"))
+## Screen controllers
 
-local player = game:GetService("Players").LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
-local screenGui = playerGui:WaitForChild("MainMenuGui")
-local root = screenGui:WaitForChild("Root")
+A controller resolves required instances once, connects events once, updates only affected properties, and exposes a cleanup path. Avoid repeated WaitForChild calls inside update loops and avoid rebuilding the whole screen for one changed value.
 
-local playButton = ButtonFactory.create({
-    Name = "PlayButton",
-    Text = "PLAY",
-    Size = UDim2.fromScale(0.28, 0.1),
-    Parent = root,
-})
+## Data-driven lists
 
-playButton.Activated:Connect(function()
-    print("Play selected")
-end)
-~~~
+For inventory/shop/collection screens, use stable item IDs, reuse one card template, use UIGridLayout/UIListLayout, update changed properties instead of recreating every card, support loading/empty/error/no-results states, and keep display data separate from server authority.
 
-Match the ModuleScript path and return value to the actual Explorer hierarchy. For production, keep style tokens in a separate Theme ModuleScript rather than duplicating colours and typography in every component.
+## Client/server security boundary
 
-## Client/server boundary
+Never trust the client for prices, balances, rewards, ownership, permissions, cooldown completion, or saved progress. A LocalScript may request an action. The server independently validates player, item ID, state, price, eligibility, rate limit, and request context before changing data. The server returns the result; the UI displays it. FireServer is a request, not proof of success.
 
-The client owns presentation and input. The server owns authoritative game state.
-
-- A LocalScript may display a shop item, send a purchase request, and show a pending state.
-- The server validates the item, price, player eligibility, currency, ownership, and any cooldown before granting anything.
-- Do not trust a client-supplied price, reward amount, inventory result, permission, or claim that an action is valid.
-- Use RemoteEvent for one-way messages and RemoteFunction only when a request/response pattern is truly needed. Design timeouts and failure feedback for network-dependent UI.
-- Keep secrets and server-only logic out of ReplicatedStorage and LocalScripts.
+Keep server-only logic and secrets out of ReplicatedStorage and LocalScripts.
 
 ## Debugging workflow
 
-1. Inspect the actual Explorer hierarchy and the class of each object.
-2. Check Output for missing-child, nil-reference, and permission errors.
-3. Confirm the correct script context: Script, LocalScript, or ModuleScript.
-4. Check Visible, Enabled, Active, Selectable, ZIndex, AnchorPoint, and parent clipping.
-5. Inspect layout objects and constraints before changing many offsets manually.
-6. Test the interaction in Play mode, not only in the editor viewport.
+Inspect Explorer and instance classes; read the first relevant Output error; confirm Script/LocalScript/ModuleScript context; check parentage, Enabled, Visible, Active, Selectable, ZIndex, clipping, and layout ownership; inspect constraints before changing offsets; test in Play mode with intended inputs; reopen the screen to detect duplicate connections.
 
-## Reference library workflow
+## Production acceptance
 
-Use ../references/screen-layout-patterns.md to map hierarchy before building the Explorer tree. Use ../references/component-states-motion-reference.md for consistent control states and ../references/responsive-safe-area-reference.md for layout behaviour and ScreenGui safe-area choices. Treat diagrams as conceptual structure, then create real Roblox instances and test the hierarchy in Studio.
-
-## Engineering quality checklist
-
-- Clear hierarchy and object names.
-- Reusable components with limited responsibilities.
-- No duplicate event connections from repeated screen openings.
-- Connections and tweens are cleaned up when a screen is destroyed or replaced.
-- Input works across supported devices.
-- Client requests are validated by the server.
-- Error, loading, and empty states are implemented where relevant.
+Hierarchy and component contracts are clear; events do not duplicate; layout ownership is consistent; async actions have success/failure paths; server validates consequential actions; screens reopen without stale state; input parity is tested; actual Studio result is verified.
