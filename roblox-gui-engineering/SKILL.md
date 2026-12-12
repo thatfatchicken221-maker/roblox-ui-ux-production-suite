@@ -1,19 +1,36 @@
 ---
 name: roblox-gui-engineering
-description: Implement maintainable Roblox GUI systems using ScreenGui, native GuiObjects, layouts, constraints, reusable Luau components, modular controllers, data-driven lists, and secure client/server boundaries.
+description: Build robust Roblox UI systems with ScreenGui, native GuiObjects, layout constraints, reusable Luau components, screen controllers, lifecycle cleanup, data-driven lists, and secure client/server request patterns.
 ---
 
-# Roblox GUI Engineering — V2.0
+# Roblox GUI Engineering — V3.0
 
 ## Mission
 
-Turn a screen specification into a reliable Roblox hierarchy and maintainable Luau implementation. Prefer native UI objects, layout systems, and clear component boundaries over brittle one-off positioning and giant scripts.
+Implement a visual specification as a maintainable Roblox UI system. The goal is not merely to make instances appear; it is to create a clear hierarchy, reusable components, predictable state updates, safe remote boundaries, and reliable teardown.
 
-## Architecture
+## Phase 1 — Inspect before changing
 
-Separate responsibilities: Screen layer (ScreenGui and major roots); View components (buttons, cards, tabs, meters, rows, dialogs); Controller layer (input and screen state); Theme/config layer; Data adapter; and Server services for authoritative purchases, rewards, currency, ownership, and permissions.
+Before editing an existing project:
+- Inspect the Explorer hierarchy and relevant scripts.
+- Identify existing ScreenGuis, controllers, shared modules, themes, remotes, and data contracts.
+- Determine which code is already working.
+- Preserve names and paths unless there is a reason to migrate them.
+- Identify missing instances and dependencies before writing code.
 
-Example hierarchy:
+Do not assume a folder, RemoteEvent, or ModuleScript exists merely because an example uses that name.
+
+## Phase 2 — Architecture
+
+Separate responsibilities:
+- Screen layer: ScreenGui and page/panel roots.
+- View layer: buttons, cards, tabs, meters, rows, dialogs.
+- Controller layer: connects inputs and coordinates screen state.
+- Theme/config layer: shared colours, spacing, typography, shape, and motion.
+- Data adapter: converts project data into display models.
+- Server services: authoritative purchases, rewards, currency, ownership, and permissions.
+
+Example:
 
 ~~~text
 StarterGui
@@ -39,25 +56,44 @@ ServerScriptService
     └── PurchaseService
 ~~~
 
-Inspect the existing Explorer tree before reorganising it. Preserve working systems unless the task requires a refactor.
+This is a reference architecture, not a demand to reorganise every existing project.
 
-## Choose the correct container
+## Phase 3 — Choose the correct UI container
 
-ScreenGui: standard on-screen 2D UI. SurfaceGui: UI on a 3D surface. BillboardGui: camera-facing UI in the 3D world. StarterGui: common source for ScreenGui instances cloned into each player's PlayerGui.
+- ScreenGui: standard 2D on-screen UI, shown when parented to PlayerGui; StarterGui is commonly used as the source template.
+- SurfaceGui: UI attached to a 3D surface.
+- BillboardGui: camera-facing UI in the 3D world.
 
-On-screen presentation/input is generally client-side. The server owns authoritative game state.
+Presentation and input are generally client-side. The server owns consequential game state.
 
-## Native layouts and constraints
+## Phase 4 — Use native layout systems correctly
 
-Use UIListLayout for rows/columns, UIGridLayout for regular grids, UIPageLayout for pages, UIPadding for margins, UICorner/UIStroke for consistent shape, UIAspectRatioConstraint for fixed ratios, UISizeConstraint for min/max sizes, UITextSizeConstraint for bounded text, AutomaticSize for tested content-driven sizing, and ScrollingFrame for long content.
+- UIListLayout: rows and columns.
+- UIGridLayout: regular grids.
+- UIPageLayout: page navigation.
+- UIPadding: internal spacing.
+- UIAspectRatioConstraint: preserve a visual ratio.
+- UISizeConstraint: minimum/maximum bounds.
+- UITextSizeConstraint: bound text sizes.
+- AutomaticSize: content-driven sizing after testing growth and clipping.
+- ScrollingFrame: long collections with deliberate CanvasSize/AutomaticCanvasSize behaviour.
+- UICorner/UIStroke: consistent visual treatment.
 
-A layout object controls child placement. Do not also manually assign conflicting Position/Size values to children it controls.
+A layout object owns the placement of its child elements. Do not also apply competing Position/Size code to the same controlled children.
 
-## Reusable component contract
+## Phase 5 — Reusable components with contracts
 
-Every component documents required parent/children, configurable properties, callback/event, supported states, responsive behaviour, lifetime owner, cleanup method, and dependencies.
+Each component documents:
+- Purpose and supported class.
+- Required parent/children.
+- Configurable properties.
+- Events/callbacks.
+- Visual/interaction states.
+- Responsive behaviour.
+- Lifetime owner and cleanup method.
+- Dependencies and assumptions.
 
-### Example button component
+Example button factory:
 
 ~~~lua
 --!strict
@@ -69,7 +105,6 @@ export type ButtonOptions = {
     Parent: Instance,
     Size: UDim2?,
     BackgroundColor: Color3?,
-    OnActivated: (() -> ())?,
 }
 
 function ButtonFactory.create(options: ButtonOptions): TextButton
@@ -93,44 +128,99 @@ function ButtonFactory.create(options: ButtonOptions): TextButton
     corner.CornerRadius = UDim.new(0, 10)
     corner.Parent = button
 
-    if options.OnActivated then
-        button.Activated:Connect(options.OnActivated)
-    end
-
     return button
 end
 
 return ButtonFactory
 ~~~
 
-For production, let a screen controller own event connections and clean them up when the screen closes. Do not hide server side effects inside visual components.
+Let the screen controller own the Activated connection where possible. This keeps the component visual and makes the caller responsible for behaviour.
 
-## Screen controllers
+Use GuiButton.Activated for cross-input activation. It supports mouse, touch, and UI navigation activation on console; it is not a substitute for testing focus order.
 
-A controller resolves required instances once, connects events once, updates only affected properties, and exposes a cleanup path. Avoid repeated WaitForChild calls inside update loops and avoid rebuilding the whole screen for one changed value.
+## Phase 6 — Screen controller lifecycle
 
-## Data-driven lists
+A screen controller should:
+1. Resolve required instances once.
+2. Connect events once.
+3. Expose Open, Close, and Destroy or equivalent lifecycle methods.
+4. Update only affected properties when state changes.
+5. Cancel active tweens when closing/destroying.
+6. Disconnect event connections on teardown.
+7. Prevent duplicate screen instances or duplicate event handlers.
+8. Avoid repeated WaitForChild calls inside update loops.
 
-For inventory/shop/collection screens, use stable item IDs, reuse one card template, use UIGridLayout/UIListLayout, update changed properties instead of recreating every card, support loading/empty/error/no-results states, and keep display data separate from server authority.
+### Example cleanup pattern
 
-## Client/server security boundary
+~~~lua
+--!strict
+local Controller = {}
+Controller.__index = Controller
 
-Never trust the client for prices, balances, rewards, ownership, permissions, cooldown completion, or saved progress. A LocalScript may request an action. The server independently validates player, item ID, state, price, eligibility, rate limit, and request context before changing data. The server returns the result; the UI displays it. FireServer is a request, not proof of success.
+function Controller.new()
+    return setmetatable({
+        Connections = {} :: {RBXScriptConnection},
+        Destroyed = false,
+    }, Controller)
+end
 
-Keep server-only logic and secrets out of ReplicatedStorage and LocalScripts.
+function Controller:Track(connection: RBXScriptConnection)
+    table.insert(self.Connections, connection)
+    return connection
+end
+
+function Controller:Destroy()
+    if self.Destroyed then
+        return
+    end
+
+    self.Destroyed = true
+
+    for _, connection in ipairs(self.Connections) do
+        connection:Disconnect()
+    end
+
+    table.clear(self.Connections)
+end
+
+return Controller
+~~~
+
+Extend this pattern for tweens, temporary instances, and async tasks owned by the screen. Do not assume disconnecting a connection automatically cancels unrelated work.
+
+## Phase 7 — Data-driven UI
+
+For inventories, shops, and collections:
+- Use stable item IDs, not visible list indexes.
+- Keep a clear display-data type.
+- Reuse a card template.
+- Use UIGridLayout/UIListLayout for placement.
+- Update changed properties rather than rebuilding every card.
+- Support loading, empty, error, and no-results states.
+- Keep display data separate from server authority.
+- Avoid unbounded creation of thousands of UI instances; use paging or a tested virtualisation strategy for very large collections.
+
+## Phase 8 — Client/server boundary
+
+Never trust the client for price, balance, rewards, inventory ownership, grants, permissions, cooldown completion, or saved progress.
+
+The client sends an intent, such as an item ID. The server independently validates the player, item, current state, price, eligibility, rate limit, and request context before changing data. The server sends a result; the UI displays it.
+
+FireServer is only a request, not proof of success. Do not put server-only logic or secrets in ReplicatedStorage or LocalScripts.
+
+Use RemoteEvent for asynchronous one-way messages. Use RemoteFunction only when a request/response yield is appropriate and its failure/timeout behaviour is designed.
 
 ## Debugging workflow
 
-Inspect Explorer and instance classes; read the first relevant Output error; confirm Script/LocalScript/ModuleScript context; check parentage, Enabled, Visible, Active, Selectable, ZIndex, clipping, and layout ownership; inspect constraints before changing offsets; test in Play mode with intended inputs; reopen the screen to detect duplicate connections.
+Inspect Explorer and instance classes; read the first relevant Output error; confirm Script/LocalScript/ModuleScript context; check parentage, Enabled, Visible, Active, Selectable, ZIndex, clipping, and layout ownership; inspect constraints before changing offsets; test in Play mode; close and reopen to detect stale state and duplicate connections.
 
-## Skill-local reference files
+## Skill-local references
 
-These files are bundled inside this skill's own references folder:
-- [Component architecture blueprints](references/component-architecture-blueprints.md)
-- [Reusable component patterns](references/reusable-component-patterns.md)
+- references/component-architecture-blueprints.md
+- references/reusable-component-patterns.md
+- references/screen-controller-lifecycle.md
+- references/data-driven-ui-components.md
 
-Use them when defining Explorer structure, component contracts, and reusable UI elements.
+## Acceptance
 
-## Production acceptance
-
-Hierarchy and component contracts are clear; events do not duplicate; layout ownership is consistent; async actions have success/failure paths; server validates consequential actions; screens reopen without stale state; input parity is tested; actual Studio result is verified.
+Hierarchy and contracts are clear; components can be reused; layout ownership is consistent; events and tweens clean up; lists have empty/loading/error states; remote results are authoritative; screens reopen without stale state; and the actual Studio runtime has been tested.
