@@ -1,82 +1,137 @@
 ---
 name: ux-interaction-design
-description: Design Roblox player journeys, navigation architecture, component state machines, confirmations, feedback, errors, empty states, and input behaviour so every action is understandable and recoverable.
+description: Design player journeys, screen navigation, interaction state machines, async feedback, confirmation flows, keyboard/gamepad focus, and robust failure recovery for Roblox interfaces.
 ---
 
-# UX & Interaction Design — V2.0
+# UX & Interaction Design — V3.0
 
 ## Mission
 
-Players should know what a control does, whether it worked, what changed, and what to do when it fails.
+Every interaction must be understandable, predictable, and recoverable. Players should know what a control does, whether it worked, what changed, and how to recover when something fails.
 
-## Map the player journey
+## Phase 1 — Map the task
 
-For each screen/task define entry point, goal, choices, primary action, expected result, exit/back path, cancellation behaviour, loading possibilities, and failure cases.
+For each screen or feature, define:
+- Entry point.
+- Player goal.
+- Choices and primary action.
+- Expected local and server-side outcomes.
+- Exit/back path.
+- Cancellation behaviour.
+- Loading and failure possibilities.
+- Whether the action is reversible.
 
-For multi-screen features, create a flow map before coding. Avoid dead ends and screens that can only be closed by one device's input.
+For multi-screen features, create a flow map before coding.
 
-## Model interaction states
+## Phase 2 — Define the state model
 
-| State | Meaning |
-|---|---|
-| Default | Ready for interaction |
-| Hover | Pointer is over the control |
-| Focused | Selected by keyboard/gamepad |
-| Pressed | Activation is occurring |
-| Selected | Current value or active tab |
-| Disabled | Action unavailable, reason where useful |
-| Pending | Request in progress |
-| Success | Action confirmed |
-| Error | Failed, with recovery path |
+Use explicit states, not button text or colour as hidden logic.
 
-Do not communicate state through colour alone. Use label, icon, border, shape, position, or text as additional cues.
+Common states:
+- Closed.
+- Idle/Ready.
+- Focused/Selected.
+- Pending.
+- Success.
+- Rejected/Error.
+- Empty.
+- Loading.
+- Disabled.
 
-## Explicit state transitions
+Example purchase transaction:
 
 ~~~text
-IDLE
-  | player activates action
+READY
+  | player activates
   v
 PENDING
-  | server confirms       | server rejects
-  v                       v
-SUCCESS                 ERROR
-  | update UI              | explain why
-  v                       v
-IDLE                    IDLE / RETRY
+  | server accepts       | server rejects
+  v                      v
+SUCCESS                REJECTED
+  | update display       | show reason
+  v                      v
+READY                  READY / RETRY
 ~~~
 
-The client prevents duplicate submissions while pending. The server validates the request and returns the authoritative result.
+Each transition should define its trigger, UI change, side effect, and recovery path.
 
-## Feedback by consequence
+## Phase 3 — Choose feedback by consequence
 
-Harmless local action: immediate small visual response. Navigation: clear transition and selected destination. Slow request: pending indicator and duplicate-action prevention. Success: specific result message. Failure: plain explanation and next step. Costly/irreversible action: concise confirmation naming the consequence. Destructive action: deliberate cancel route.
+- Harmless local action: immediate small response.
+- Navigation: clear transition and selected destination.
+- Network request: pending indicator and duplicate-action prevention.
+- Confirmed success: specific result message.
+- Rejection: plain explanation and next action.
+- Costly/irreversible action: concise confirmation naming the consequence.
+- Destructive action: deliberate cancel route.
 
-Do not show success merely because the client sent a request.
+Do not show success because a client request was sent. Wait for authoritative confirmation.
 
-## Example server-result flow
+## Phase 4 — Handle asynchronous results
 
-This LocalScript demonstrates presentation logic. The project must provide matching RemoteEvents. The server must validate item, cost, eligibility, and player state before replying.
+A remote-driven action needs:
+- Request initiation.
+- Pending state.
+- Duplicate-submit protection.
+- A response contract.
+- Timeout or no-response handling.
+- Success update.
+- Rejection/retry path.
+- Cleanup if the screen closes while the request is pending.
+
+Use a request identifier when multiple concurrent requests or stale responses are possible. A late response must not update a screen that no longer owns that request.
+
+See references/async-transaction-state-patterns.md and references/data-driven-ui-and-server-boundaries.md.
+
+## Phase 5 — Navigation, dialogs, and focus
+
+- Keep primary navigation stable and show the current destination.
+- Maintain predictable back/cancel behaviour.
+- Preserve unsaved input or warn before discarding it.
+- Give a modal a title, concise consequence, main action, and cancel path.
+- Deliberately manage background interaction.
+- Avoid stacking modals.
+- Restore selection/focus to a sensible previous control where supported.
+- Keep the focus indicator visually distinct from the selected state.
+
+See references/navigation-and-state-machine-patterns.md and references/navigation-focus-modal-patterns.md.
+
+## Phase 6 — Input parity
+
+Mouse: pointer feedback and clear targets.
+
+Touch: larger spaced targets; no hover-only information.
+
+Keyboard: logical focus order, non-conflicting shortcuts, correct text-input focus.
+
+Gamepad: explicit selection order, visible focus, predictable confirm/back, and reliable focus restoration after overlays.
+
+VR, if supported: separate comfort and interaction review.
+
+GuiButton.Activated supports common mouse, touch, and console UI navigation activation, but it does not guarantee that the full navigation flow is well designed. Test it.
+
+## Example — guarded async UI request
+
+This demonstrates client presentation only. The matching RemoteEvents and server validation must be implemented by the project.
 
 ~~~lua
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
-local request = remotes:WaitForChild("PurchaseRequest") :: RemoteEvent
-local resultEvent = remotes:WaitForChild("PurchaseResult") :: RemoteEvent
+local requestEvent = remotes:WaitForChild("ActionRequest") :: RemoteEvent
+local resultEvent = remotes:WaitForChild("ActionResult") :: RemoteEvent
 
 local button = script.Parent :: TextButton
 local status = button.Parent:WaitForChild("StatusLabel") :: TextLabel
 
 local pending = false
 local originalText = button.Text
-local itemId = "example_item"
+local actionId = "example_action"
 
 local function setPending(value: boolean)
     pending = value
     button.Active = not value
     button.Selectable = not value
-    button.AutoButtonColor = not value
     button.Text = if value then "PLEASE WAIT..." else originalText
     status.Text = if value then "Processing..." else ""
 end
@@ -87,49 +142,37 @@ button.Activated:Connect(function()
     end
 
     setPending(true)
-    request:FireServer(itemId)
+    requestEvent:FireServer(actionId)
 end)
 
 resultEvent.OnClientEvent:Connect(function(result)
-    if typeof(result) ~= "table" then
-        setPending(false)
-        status.Text = "Unexpected response. Please try again."
+    if not pending or typeof(result) ~= "table" then
         return
     end
 
     setPending(false)
+
     if result.Success == true then
-        status.Text = "Purchase complete."
+        status.Text = tostring(result.Message or "Complete.")
     else
-        status.Text = tostring(result.Message or "Purchase unavailable.")
+        status.Text = tostring(result.Message or "Action unavailable.")
     end
 end)
 ~~~
 
-This is not a complete commerce implementation. Production also needs request correlation, timeout handling, server-side rate limiting, validation, and a defined result contract. Never place price/grant authority in the LocalScript.
+This is not a complete transaction protocol. Production needs request correlation, timeout handling, rate limits, server validation, and a defined response schema. Never trust client-supplied price or grant data.
 
-## Navigation and modal rules
+## Usability test
 
-Keep primary navigation stable; mark the active destination; maintain predictable back/cancel behaviour; preserve unsaved input or warn before discarding; give modals a title, concise explanation, main action, and cancel path; deliberately manage background interaction; restore focus where practical; avoid stacked modals and unnecessary confirmations.
+Ask an unfamiliar player to complete the primary task without coaching. Record completion, hesitation, backtracking, misclicks, misunderstood labels, and failure recovery. Fix the biggest friction point first.
 
-## Input design
+## Skill-local references
 
-Mouse needs pointer feedback. Touch needs large spaced targets and no hover-only information. Keyboard needs logical focus order and non-conflicting shortcuts. Gamepad needs explicit selection order and visible focus. VR, if supported, needs dedicated comfort review.
+- references/navigation-and-state-machine-patterns.md
+- references/data-driven-ui-and-server-boundaries.md
+- references/async-transaction-state-patterns.md
+- references/navigation-focus-modal-patterns.md
 
-GuiButton.Activated supports common activation, but it does not replace testing focus/navigation for each supported platform.
+## Acceptance
 
-## Usability testing
-
-Ask an unfamiliar player to complete the main task without coaching. Record completion, hesitation, backtracking, misclicks, misunderstood labels, and recovery from failures. Fix the biggest friction point first.
-
-## Skill-local reference files
-
-These files are bundled inside this skill's own references folder:
-- [Navigation and state-machine patterns](references/navigation-and-state-machine-patterns.md)
-- [Data-driven UI and server boundaries](references/data-driven-ui-and-server-boundaries.md)
-
-Use them when mapping flows, pending/success/error states, and server-backed actions.
-
-## Acceptance checklist
-
-Purpose and exit path are defined; every control has an action/state model; pending prevents duplicate activation; server confirms consequential results; errors explain recovery; modals do not trap players; supported input paths are tested.
+Every screen has a purpose and exit route; controls have explicit states; pending blocks duplicate actions; server confirms consequential results; errors explain recovery; focus is visible; supported inputs work; and no modal traps the player.
