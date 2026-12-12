@@ -118,6 +118,14 @@ For each effect, state whether it supports hierarchy, affordance, state, atmosph
 
 Specify screen purpose/player task; layout map and relative proportions; hierarchy; component inventory/content; tokens/type roles; states; navigation entry/exit/back; target devices/responsive changes; required real assets and missing assets; observed facts, assumptions, and open questions.
 
+## Skill-local reference files
+
+These files are bundled inside this skill's own references folder so the importer can associate them directly with UI Visual Design:
+- [Screen layout patterns](references/screen-layout-patterns.md)
+- [Typography and iconography](references/typography-iconography-reference.md)
+
+Use them during reference analysis and screen composition. The repository-level references folder remains the shared master library.
+
 ## Acceptance checklist
 
 Primary focus is obvious; visual identity fits the game; text and icons have real meaning; controls are legible at actual play size; states are defined; screen adapts to narrow sizes; references were analysed rather than copied; handoff is specific enough to build.
