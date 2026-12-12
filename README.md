@@ -29,7 +29,7 @@ This repository contains **exactly five Agent Skills** plus a companion Markdown
 
 Import the five skill folders from this repository. Expected count: **five skills**. The root README and shared references folder are documentation, not extra skills.
 
-If the importer accepts a repository URL, use this repository. If it imports individual folders, select the five skill folders listed above. Each skill-local references folder contains four Markdown guides. If RoPilot only detects the main SKILL.md but also displays a reference count, verify that the four references are listed for each skill.
+If the importer accepts a repository URL, use this repository. If it imports individual folders, select the five skill folders listed above. Each skill-local references folder contains five Markdown guides. If RoPilot only detects the main SKILL.md but also displays a reference count, verify that the five references are listed for each skill.
 
 ## V3.1 additions
 
