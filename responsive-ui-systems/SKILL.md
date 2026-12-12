@@ -1,139 +1,91 @@
 ---
 name: responsive-ui-systems
-description: Build adaptive Roblox interfaces for desktop, mobile, tablet, different aspect ratios, and supported input methods using scale-based sizing, layout objects, safe-area planning, and UI constraints. Use whenever a UI must work across devices.
+description: Engineer adaptive Roblox layouts for desktop, laptop, tablet, mobile, varying aspect ratios, safe areas, and supported input methods using ScreenInsets, GuiService display information, native layouts, and intentional reflow.
 ---
 
-# Responsive UI Systems — V1.1
+# Responsive UI Systems — V2.0
 
 ## Mission
 
-Build one coherent interface system that adapts to different viewports and input methods. Do not simply shrink a desktop layout until it fits a phone. Reflow, simplify, or relocate content when the available space changes.
+Adapt the interface structure to available space and input method. Do not simply shrink desktop UI until it fits a phone. Reflow, collapse, or relocate secondary content while protecting the player's main task.
 
-## Gather viewport and input requirements
+## Gather platform requirements
 
-Before implementation, define:
-
-- Supported devices and orientations.
-- Minimum and maximum viewport sizes to test.
-- Whether mobile portrait is supported or the game requires landscape.
-- Which controls are essential during active gameplay.
-- Which secondary actions can move into a collapsible panel on narrow screens.
-- Any Roblox core UI or device safe-area regions that must remain clear.
+Record supported devices and orientations, viewport extremes, whether portrait is supported, gameplay control zones, essential information, collapsible actions, keyboard/gamepad focus requirements, and Roblox core/device safe areas.
 
 ## Sizing strategy
 
-- Use UDim2 scale values for relationships to the parent or viewport.
-- Use offset values for controlled fixed details such as padding, border thickness, or small gaps.
-- Use a mixture of scale and offset when it makes a component predictable.
-- Set AnchorPoint intentionally so a panel remains attached to the expected corner or centre as the viewport changes.
-- Use UIListLayout and UIGridLayout for repeated content.
-- Use UIPadding for consistent internal spacing.
-- Use UIAspectRatioConstraint when an object must preserve a particular ratio.
-- Use UISizeConstraint to prevent important panels from becoming too small or excessively large.
-- Use UITextSizeConstraint where a text element needs a defined size range.
-- Use AutomaticSize and text wrapping carefully; check the final layout for clipping and unexpected growth.
-- Use UIScale as a controlled scaling tool, not as a substitute for a responsive layout plan.
+Use scale for relative relationships and offset for deliberate fixed details. Choose AnchorPoint intentionally. Use UIListLayout/UIGridLayout for repeated content, UIPadding for margins, UIAspectRatioConstraint for fixed ratios, UISizeConstraint for min/max dimensions, UITextSizeConstraint for bounded text, AutomaticSize for tested content-driven sizing, and ScrollingFrame for long content.
 
-## Example: responsive panel with constraints
+Do not let layout objects and manual Position code compete over the same child.
 
-Run this from a LocalScript after creating or locating the relevant ScreenGui. It creates a centred panel with a proportional size and a maximum/minimum size. Adjust values for the actual design and test multiple devices.
+## Display-class adaptation
+
+GuiService exposes ViewportDisplaySize values such as Small, Medium, and Large. Use this as one layout signal, not a replacement for aspect-ratio and viewport testing.
+
+### Example
 
 ~~~lua
 --!strict
-local Players = game:GetService("Players")
-local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
-local screenGui = playerGui:WaitForChild("SettingsGui") :: ScreenGui
+local GuiService = game:GetService("GuiService")
 
-local panel = Instance.new("Frame")
-panel.Name = "SettingsPanel"
-panel.AnchorPoint = Vector2.new(0.5, 0.5)
-panel.Position = UDim2.fromScale(0.5, 0.5)
-panel.Size = UDim2.fromScale(0.72, 0.78)
-panel.BackgroundColor3 = Color3.fromRGB(24, 29, 39)
-panel.Parent = screenGui
+local root = script.Parent :: Frame
+local grid = root:WaitForChild("ItemGrid") :: UIGridLayout
+local details = root:WaitForChild("DetailsPanel") :: Frame
 
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 14)
-corner.Parent = panel
+local function updateLayout()
+    local displaySize = GuiService.ViewportDisplaySize
 
-local sizeConstraint = Instance.new("UISizeConstraint")
-sizeConstraint.MinSize = Vector2.new(300, 320)
-sizeConstraint.MaxSize = Vector2.new(760, 680)
-sizeConstraint.Parent = panel
+    if displaySize == Enum.DisplaySize.Small then
+        grid.FillDirectionMaxCells = 2
+        details.Visible = false
+        root:SetAttribute("LayoutMode", "Compact")
+    elseif displaySize == Enum.DisplaySize.Large then
+        grid.FillDirectionMaxCells = 5
+        details.Visible = true
+        root:SetAttribute("LayoutMode", "Wide")
+    else
+        grid.FillDirectionMaxCells = 3
+        details.Visible = true
+        root:SetAttribute("LayoutMode", "Standard")
+    end
+end
 
-local padding = Instance.new("UIPadding")
-padding.PaddingTop = UDim.new(0, 18)
-padding.PaddingBottom = UDim.new(0, 18)
-padding.PaddingLeft = UDim.new(0, 18)
-padding.PaddingRight = UDim.new(0, 18)
-padding.Parent = panel
+GuiService:GetPropertyChangedSignal("ViewportDisplaySize"):Connect(updateLayout)
+updateLayout()
 ~~~
 
-The example demonstrates the sizing pattern only. Check how the minimum size behaves on the smallest supported screen. If the panel cannot fit, create a compact layout rather than forcing the constraint beyond the viewport.
+This assumes ItemGrid contains UIGridLayout and DetailsPanel exists. Tune cell sizes and panel behaviour for the actual UI. Use viewport dimensions/aspect ratio too when the composition depends on them.
 
-## Adaptive layout patterns
+## Safe-area strategy
 
-### Wide desktop
+Choose ScreenGui.ScreenInsets deliberately. CoreUISafeInsets is a sensible default for interactive content that must avoid Roblox core UI and device cutouts. DeviceSafeInsets may reclaim screen space while respecting device cutouts. None can allow content behind core UI or cutouts, so reserve it for deliberate edge-to-edge presentation and carefully tested cases.
 
-- Use available width for a main content region and optional side panel.
-- Keep primary controls near predictable edges or central content.
-- Avoid stretching cards and text lines across the entire monitor.
+### Example safe default
 
-### Narrow desktop and tablet
+~~~lua
+--!strict
+local screenGui = script.Parent :: ScreenGui
+screenGui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+screenGui.ClipToDeviceSafeArea = true
+~~~
 
-- Reduce secondary columns first.
-- Allow cards to wrap into fewer columns.
-- Keep the main task and navigation visible.
+Do not use IgnoreGuiInset or ScreenInsets.None as a quick fix for misalignment. Check the current ScreenGui API before changing inset behaviour.
 
-### Mobile landscape
+## Reflow recipes
 
-- Protect the gameplay view and touch controls.
-- Increase hit-target dimensions and spacing.
-- Collapse non-essential information into a panel or compact tab.
-
-### Mobile portrait
-
-- Stack major regions vertically when supported.
-- Use scrolling for long lists instead of compressing every row.
-- Keep essential actions reachable and away from screen cutouts and core controls.
+Wide desktop: main content plus optional detail panel; avoid over-wide cards. Laptop/standard: reduce secondary columns first; preserve readable cards. Tablet: fewer grid columns; compact navigation; comfortable touch targets. Mobile landscape: protect game view and touch controls; move detail into a sheet. Mobile portrait: stack main regions when supported; scroll long content; keep actions reachable.
 
 ## Input-aware adaptation
 
-- Provide touch-friendly hit areas and spacing.
-- Provide visible selection and focus for keyboard or gamepad navigation.
-- Do not use hover as the only way to reveal essential information.
-- Use input-appropriate hints where the game supports multiple input types.
-- Keep navigation order logical when the player moves with a D-pad or stick.
+Touch needs large separated targets. Mouse can use hover but must not hide essential details. Keyboard needs a sensible focus order. Gamepad needs visible focus and predictable confirm/back behaviour. Never use hover as the only way to reveal important information.
 
-## Safe-area and obstruction review
+## Test matrix
 
-Keep critical text, counters, and buttons away from screen edges and areas covered by device cutouts or Roblox core UI. Test with actual device emulation and live device playtests. A layout that fits the Studio preview at one resolution is not proof of cross-device support.
+Test representative wide, standard, narrow, tablet landscape, phone landscape, and phone portrait if supported. Check clipping, overlap, text wrapping, primary action visibility, touch targets, safe areas, lists/grids, focus order, and whether hierarchy still makes sense.
 
-## Responsive test matrix
+A single Studio viewport is not proof of responsive support.
 
-At minimum, test:
+## Acceptance checklist
 
-- Wide desktop aspect ratio.
-- Standard laptop aspect ratio.
-- Tablet landscape.
-- Phone landscape.
-- Phone portrait if supported.
-- Mouse and keyboard.
-- Touch.
-- Gamepad if supported.
-
-For each, check clipping, text wrapping, overlap, panel bounds, hit targets, safe areas, focus order, and whether the hierarchy still makes sense.
-
-## Reference library workflow
-
-Use ../references/responsive-safe-area-reference.md to decide what reflows, collapses, moves into a sheet, or remains fixed across devices. Use ../references/screen-layout-patterns.md for starting compositions, then build a viewport test matrix for the actual experience. Do not treat a reference diagram as a pixel specification.
-
-## Responsive quality checklist
-
-- The layout reflows instead of merely shrinking.
-- Essential actions remain visible and reachable.
-- Text remains readable and is not clipped.
-- Cards and lists adapt to parent size.
-- Aspect ratios are preserved where necessary.
-- Safe areas and Roblox UI obstructions are respected.
-- All supported device classes and input methods have been tested.
+Layout reflows rather than merely shrinks; important controls remain visible/reachable; text is readable; constraints are tested at extremes; safe areas are respected; supported input paths are tested.
