@@ -86,6 +86,14 @@ Test representative wide, standard, narrow, tablet landscape, phone landscape, a
 
 A single Studio viewport is not proof of responsive support.
 
+## Skill-local reference files
+
+These files are bundled inside this skill's own references folder:
+- [Responsive safe-area reference](references/responsive-safe-area-reference.md)
+- [Responsive breakpoint recipes](references/responsive-breakpoint-recipes.md)
+
+Use them when deciding layout reflow, ScreenGui inset behaviour, and viewport test coverage.
+
 ## Acceptance checklist
 
 Layout reflows rather than merely shrinks; important controls remain visible/reachable; text is readable; constraints are tested at extremes; safe areas are respected; supported input paths are tested.
