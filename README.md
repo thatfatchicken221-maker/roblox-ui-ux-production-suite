@@ -1,8 +1,8 @@
-# Roblox UI/UX Production Suite V1.0
+# Roblox UI/UX Production Suite V1.1
 
-**RBUIX V1.0 · Separate companion pack to Roblox Blender Production Suite V3.1**
+**RBUIX V1.1 · Reference-library edition · Companion pack to Roblox Blender Production Suite V3.1**
 
-This repository contains **exactly five Agent Skills**. It is designed for Markdown-only importers such as RoPilot. Each skill is a folder containing one SKILL.md; Luau examples and reusable workflows are embedded in Markdown code blocks. There are no separate script, image, or binary files for the importer to omit.
+This repository contains **exactly five Agent Skills** plus an optional Markdown reference library. It is designed for Markdown-only importers such as RoPilot. Each skill remains a folder containing one SKILL.md; Luau examples and workflows are embedded in Markdown code blocks.
 
 ## The five skills
 
@@ -12,18 +12,30 @@ This repository contains **exactly five Agent Skills**. It is designed for Markd
 4. **responsive-ui-systems** — adaptive layouts for desktop, mobile, tablet, and gamepad; scale, constraints, and safe-area planning.
 5. **ui-polish-quality-assurance** — motion, micro-interactions, accessibility, performance, and systematic UI testing.
 
+## What's new in V1.1
+
+- Added an eight-document Markdown reference library under references/.
+- Added original annotated blueprints for main menus, HUDs, inventories, shops, settings, modals, and toasts.
+- Added dedicated HUD, inventory/shop, settings/accessibility, typography/iconography, responsive/safe-area, and component-state/motion guides.
+- Updated each skill to consult relevant reference guides during design and implementation.
+- Kept exactly five skill folders; reference documents are supporting material, not extra skills.
+- Kept the pack Markdown-only for the RoPilot importer.
+
 ## Import
 
-Import the five skill folders from this repository. The importer should detect **five skills**. The README is documentation and does not count as a skill.
+Import the five skill folders from this repository. The expected count is **five skills**. The README and references/ directory are supporting documentation and do not count as skills.
 
-If the importer accepts a repository URL, use this repository's HTTPS URL. If it asks for individual skills, select the five folders listed above. Keep the folder names unchanged.
+If the importer accepts a repository URL, use this repository's HTTPS URL. If it asks for individual skills, select the five folders listed above. Keep folder names unchanged. If the importer only imports each main SKILL.md, the core skill instructions remain available; import or provide the references/ directory separately when the tool supports companion Markdown files.
+
+## Reference library
+
+Start at references/README.md. It includes a reference index, screenshot-analysis worksheet, original layout blueprints, and official platform guidance.
 
 ## Recommended use
 
 For a full interface task, use the five skills together. For a narrow task, use the relevant skill only. Provide a screenshot or visual reference when matching matters, and describe the game's genre, player action, supported devices, and required screens.
 
 A useful task brief includes:
-
 - Game genre, mood, and visual references.
 - Screens required (for example: main menu, settings, inventory, shop, HUD).
 - Target devices and input methods.
@@ -44,6 +56,6 @@ A useful task brief includes:
 - [User interface overview](https://create.roblox.com/docs/ui)
 - [UI and UX design](https://create.roblox.com/docs/production/game-design/ui-ux-design)
 - [Adaptive design guidelines](https://create.roblox.com/docs/production/publishing/adaptive-design)
-- [Size modifiers and constraints](https://create.roblox.com/docs/ui/size-modifiers)
+- [ScreenGui API reference](https://create.roblox.com/docs/reference/engine/classes/ScreenGui)
 - [UI animation and tweens](https://create.roblox.com/docs/ui/animation)
-- [Cross-platform development](https://create.roblox.com/docs/projects/cross-platform)
+- [HUD meter tutorial](https://create.roblox.com/docs/tutorials/use-case-tutorials/ui/create-hud-meters)
