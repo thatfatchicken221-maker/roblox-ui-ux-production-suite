@@ -2,6 +2,16 @@
 
 Companion reference library for Roblox UI/UX Production Suite V2.0. These are original annotated blueprints and technical guides, not extra Agent Skills and not a gallery of copied game screenshots.
 
+## Per-skill reference bundles
+Each Agent Skill now has its own references/ folder with two relevant Markdown guides so importers can associate references with the individual skill:
+- ui-visual-design: screen layouts; typography and iconography.
+- roblox-gui-engineering: component architecture; reusable components.
+- ux-interaction-design: navigation/state machines; data-driven UI/server boundaries.
+- responsive-ui-systems: safe areas; responsive breakpoints.
+- ui-polish-quality-assurance: component states/motion; Studio QA matrix.
+
+The root-level guides below remain the shared master library.
+
 ## Start here
 - [Screen specification and review template](screen-spec-and-review-template.md)
 - [Screen layout pattern library](screen-layout-patterns.md)
