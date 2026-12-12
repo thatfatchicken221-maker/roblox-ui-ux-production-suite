@@ -3,7 +3,7 @@ name: roblox-gui-engineering
 description: Implement maintainable Roblox on-screen interfaces using ScreenGui, GuiObjects, layout objects, constraints, reusable Luau components, and safe client/server architecture. Use when building or debugging GUI systems in Roblox Studio.
 ---
 
-# Roblox GUI Engineering — V1.0
+# Roblox GUI Engineering — V1.1
 
 ## Mission
 
@@ -137,6 +137,10 @@ The client owns presentation and input. The server owns authoritative game state
 4. Check Visible, Enabled, Active, Selectable, ZIndex, AnchorPoint, and parent clipping.
 5. Inspect layout objects and constraints before changing many offsets manually.
 6. Test the interaction in Play mode, not only in the editor viewport.
+
+## Reference library workflow
+
+Use ../references/screen-layout-patterns.md to map hierarchy before building the Explorer tree. Use ../references/component-states-motion-reference.md for consistent control states and ../references/responsive-safe-area-reference.md for layout behaviour and ScreenGui safe-area choices. Treat diagrams as conceptual structure, then create real Roblox instances and test the hierarchy in Studio.
 
 ## Engineering quality checklist
 
